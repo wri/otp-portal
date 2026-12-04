@@ -85,7 +85,7 @@ function groupByOperator(docs) {
       status: doc.status,
       url: doc.url,
       startDate: doc.startDate,
-      endDate: doc.endDate,
+      expireDate: doc.expireDate,
       position: doc.position ?? 0,
       annexes: sortBy(
         (doc.annexes || []).map((a) => ({
@@ -93,8 +93,8 @@ function groupByOperator(docs) {
           name: a.name,
           status: a.status,
           url: a.attachment?.url,
-          startDate: formatDate(a['start-date']),
-          endDate: formatDate(a['expire-date']),
+          startDate: formatDate(a.startDate),
+          expireDate: formatDate(a.expireDate),
         })),
         (a) => (a.name || '').toLowerCase()
       ),
@@ -198,7 +198,7 @@ const DocModalSelectExisting = ({
       operatorName: op.operatorName,
       categoryName: cat.categoryName,
       startDate: doc.startDate,
-      endDate: doc.endDate,
+      expireDate: doc.expireDate,
     });
   };
 
@@ -213,7 +213,7 @@ const DocModalSelectExisting = ({
       categoryName: cat.categoryName,
       parentTitle: doc.title,
       startDate: annex.startDate,
-      endDate: annex.endDate,
+      expireDate: annex.expireDate,
     });
   };
 

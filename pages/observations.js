@@ -46,6 +46,7 @@ import { FILTERS_REFS } from 'constants/observations';
 import {
   tableCheckboxes,
   getColumnHeaders,
+  getColumnLabelId,
 } from 'constants/observations-column-headers';
 
 const MapSubComponent = dynamic(() => import('components/ui/map-sub-component'), { ssr: false });
@@ -228,18 +229,11 @@ const ObservationsPage = (props) => {
   };
 
 
-  const changeOfLabelLookup = {
-    level: 'severity',
-    observation: 'detail',
-  };
-
   const columnHeaders = getColumnHeaders(intl);
   const inputs = tableCheckboxes;
 
   const tableOptions = inputs.map((column) => ({
-    label: Object.keys(changeOfLabelLookup).includes(column)
-      ? intl.formatMessage({ id: changeOfLabelLookup[column] })
-      : intl.formatMessage({ id: column }),
+    label: intl.formatMessage({ id: getColumnLabelId(column) }),
     value: column,
   }));
 

@@ -1,6 +1,7 @@
 import API from 'services/api';
 import { fetchApi } from 'services/fetch-api';
 import { parseDocument } from 'services/documents';
+import { parseOperator } from 'services/operator-parsers';
 
 // Operator detail pages. These carry the session: owners and admins see unpublished documents
 // and observations. `cache` is true when switching tabs, 'reload' after the user changed a document.
@@ -20,12 +21,12 @@ export function fetchOperatorBySlug(slug, { locale, loadFmus = false, cache = tr
   }).then((data) => {
     const operator = data[0];
     if (!operator) throw new Error('Operator not found');
-    return { ...operator, loadedFMUS: loadFmus };
+    return { ...parseOperator(operator), loadedFMUS: loadFmus };
   });
 }
 
 export function fetchOperator(id, { locale } = {}) {
-  return fetchApi(`operators/${id}`, { locale, auth: true, params: { include: 'country,fmus' } });
+  return fetchApi(`operators/${id}`, { locale, auth: true, params: { include: 'country,fmus' } }).then(parseOperator);
 }
 
 export function fetchOperatorDocumentation(operatorId, date, { locale, cache = true } = {}) {

@@ -5,7 +5,6 @@ import { useRouter } from 'next/router';
 import { useIntl } from 'react-intl';
 
 // Selectors
-import { getParsedDocumentation } from 'selectors/countries-detail/documentation';
 
 // Redux
 import { useDispatch, useSelector } from 'react-redux';
@@ -33,12 +32,14 @@ const TABS_COUNTRIES_DETAIL = [
   }
 ];
 
+const NO_DOCUMENTS = [];
+
 function CountriesDetail() {
   const router = useRouter();
   const intl = useIntl();
   const dispatch = useDispatch();
   const countriesDetail = useSelector((state) => state.countriesDetail);
-  const countryDocumentation = useSelector(getParsedDocumentation);
+  const countryDocumentation = countriesDetail.data.documents || NO_DOCUMENTS;
   const id = router.query.id;
   const tab = router.query.tab || 'overview';
   const user = useUser();
@@ -86,7 +87,7 @@ function CountriesDetail() {
       }
       {tab === 'documentation' &&
         <CountriesDetailDocumentation
-          vpaOverview={countriesDetail.data['vpa-overview']}
+          vpaOverview={countriesDetail.data.vpaOverview}
           countryDocumentation={countryDocumentation}
         />
       }

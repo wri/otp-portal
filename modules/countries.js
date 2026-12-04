@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { addApiCases, createApiThunk, createApiInitialState } from 'utils/redux-helpers';
+import { parseCountry } from 'services/countries';
 
 export const getCountries = createApiThunk('countries/getCountries', 'countries', {
   params: {
@@ -7,7 +8,8 @@ export const getCountries = createApiThunk('countries/getCountries', 'countries'
     'fields[required-gov-documents]': 'id',
     'page[size]': 2000,
     sort: 'name'
-  }
+  },
+  transformResponse: (data) => ({ data: data.map(parseCountry) })
 });
 
 const countriesSlice = createSlice({

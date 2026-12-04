@@ -20,18 +20,18 @@ describe('getTodayDate', () => {
 describe('HELPERS_DOC.getPercentage', () => {
   it('prefers the percentage of all documents', () => {
     expect(HELPERS_DOC.getPercentage({
-      'percentage-valid-documents-all': 0.4567,
-      'percentage-valid-documents': 0.9
+      percentageValidDocumentsAll: 0.4567,
+      percentageValidDocuments: 0.9
     })).toBe('45.67');
   });
 
   it('falls back to the percentage of valid documents and drops trailing zeros', () => {
-    expect(HELPERS_DOC.getPercentage({ 'percentage-valid-documents': 0.5 })).toBe('50');
+    expect(HELPERS_DOC.getPercentage({ percentageValidDocuments: 0.5 })).toBe('50');
   });
 
   it('is 0 without percentages', () => {
     expect(HELPERS_DOC.getPercentage({})).toBe(0);
-    expect(HELPERS_DOC.getPercentage({ 'percentage-valid-documents-all': 0 })).toBe(0);
+    expect(HELPERS_DOC.getPercentage({ percentageValidDocumentsAll: 0 })).toBe(0);
   });
 });
 

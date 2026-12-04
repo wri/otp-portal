@@ -55,7 +55,7 @@ const Newsletter = ({ newsletters, language }) => {
                   <small className="newsletter-card__date">
                     {formatDate(newsletter.date)}
                   </small>
-                  <p>{newsletter["short-description"]}</p>
+                  <p>{newsletter.shortDescription}</p>
                 </div>
               </div>
             ))}

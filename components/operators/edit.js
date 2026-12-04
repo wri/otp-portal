@@ -25,7 +25,6 @@ const EditOperator = (props) => {
   // rewrite class component to functional component
   const { operator } = props;
   const intl = useIntl();
-  const certifications = HELPERS_REGISTER.getFMUCertificationsValues(operator.fmus);
 
   const logoURL = (operator.logo && operator.logo.url) || '';
 
@@ -42,7 +41,7 @@ const EditOperator = (props) => {
           attributes: {
             name: form.name,
             details: form.details,
-            'operator-type': form.operator_type,
+            'operator-type': form.operatorType,
             website: form.website,
             address: form.address,
             ...(logoChanged && { logo: form.logo })
@@ -63,7 +62,7 @@ const EditOperator = (props) => {
   const formInitialState = {
     name: operator.name || '',
     details: operator.details || '',
-    operator_type: operator['operator-type'],
+    operatorType: operator.operatorType,
     logo: logoURL,
     address: operator.address || '',
     website: operator.website || ''
@@ -108,10 +107,10 @@ const EditOperator = (props) => {
                   label: intl.formatMessage({ id: t.label })
                 }))}
                 properties={{
-                  name: 'operator_type',
+                  name: 'operatorType',
                   label: intl.formatMessage({ id: 'signup.operators.form.field.operator_type' }),
                   required: true,
-                  instanceId: 'select.operator_type'
+                  instanceId: 'select.operatorType'
                 }}
               >
                 {Select}
@@ -155,8 +154,8 @@ const EditOperator = (props) => {
                                 {fmu.name}
                               </td>
                               <td className="td-certifications">
-                                {(certifications[fmu.id] || []).length === 0 && "None"}
-                                {(certifications[fmu.id] || []).map((value) => CERTIFICATIONS.find(c => c.value === value)?.label).filter(x => x).join(', ')}
+                                {fmu.certifications.length === 0 && "None"}
+                                {CERTIFICATIONS.filter(c => fmu.certifications.includes(c.value)).map(c => c.label).join(', ')}
                               </td>
                             </tr>
                           ))}

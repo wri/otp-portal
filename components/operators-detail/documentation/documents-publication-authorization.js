@@ -23,6 +23,7 @@ function DocumentsPublicationAuthorization({ id }) {
   const intl = useIntl();
   const user = useUser();
   const { status } = doc;
+  const card = { ...doc, title: intl.formatMessage({ id: 'operator-detail.license' }) };
 
   if (!user.canManageOperator(id) || isEmpty(doc)) {
     return null;
@@ -48,8 +49,7 @@ function DocumentsPublicationAuthorization({ id }) {
           <div className="row l-row -equal-heigth">
             <div className="columns small-12">
               <DocCard
-                {...doc}
-                title={intl.formatMessage({ id: 'operator-detail.license' })}
+                doc={card}
                 properties={{
                   type: 'operator',
                   id,
@@ -62,8 +62,7 @@ function DocumentsPublicationAuthorization({ id }) {
               />
 
               <DocCardUpload
-                {...doc}
-                title={intl.formatMessage({ id: 'operator-detail.license' })}
+                doc={card}
                 properties={{
                   type: 'operator',
                   id,

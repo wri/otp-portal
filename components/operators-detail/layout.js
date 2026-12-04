@@ -86,7 +86,7 @@ export async function getInitialProps({ query, asPath, res, store, ...rest }) {
     if (operatorsDetail.documentation.operatorId !== operator.id && tab === 'documentation') {
       requests.push(store.dispatch(getOperatorDocumentation(operator.id)));
       requests.push(store.dispatch(getOperatorTimeline(operator.id)));
-      if (user.user_id && (user.role === 'admin' || user.operator_ids && user.operator_ids.includes(+operator.id))) {
+      if (user.userId && (user.role === 'admin' || user.operatorIds && user.operatorIds.includes(+operator.id))) {
         requests.push(store.dispatch(getOperatorPublicationAuthorization(operator.id)));
       }
     }
@@ -158,8 +158,8 @@ const OperatorsDetailLayout = ({ children }) => {
   let subtitle = intl.formatMessage(
     { id: 'operator-detail.subtitle' },
     {
-      rank: operatorsDetail.data['country-doc-rank'],
-      rankCount: operatorsDetail.data['country-operators'],
+      rank: operatorsDetail.data.countryDocRank,
+      rankCount: operatorsDetail.data.countryOperators,
       country: operatorsDetail.data.country?.name
     }
   );

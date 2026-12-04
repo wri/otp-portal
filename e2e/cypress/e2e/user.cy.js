@@ -85,14 +85,14 @@ describe('User', () => {
       cy.visit('/');
       cy.get('div[role=button]').contains('Sign in').click();
       cy.get('a').contains('Register now').click();
-      cy.selectOption('[name=country_id]', 'Co', 'Congo');
-      cy.selectOption('[name=operator_id]', 'Si', 'SIFCO');
+      cy.selectOption('[name=countryId]', 'Co', 'Congo');
+      cy.selectOption('[name=operatorId]', 'Si', 'SIFCO');
       cy.get('#select-locale .react-select__single-value').contains('English');
-      cy.get('#input-first_name').type('Test');
-      cy.get('#input-last_name').type('Operator');
+      cy.get('#input-firstName').type('Test');
+      cy.get('#input-lastName').type('Operator');
       cy.get('#input-email').type('testoperator@example.com');
       cy.get('#input-password').clear().type('password');
-      cy.get('#input-password_confirmation').type('password2');
+      cy.get('#input-passwordConfirmation').type('password2');
       cy.get('button').contains('Sign up').click();
       cy.contains('.error', 'The field is required');
       cy.contains('.error', 'The field should have at least one capital (uppercase) letter');
@@ -101,7 +101,7 @@ describe('User', () => {
       cy.contains('.error', 'The field should be equal to password');
       cy.get('.toast-message').should('have.text', 'Fill all the required fields');
       cy.get('#input-password').clear().type('Superpassword1');
-      cy.get('#input-password_confirmation').clear().type('Superpassword1');
+      cy.get('#input-passwordConfirmation').clear().type('Superpassword1');
       cy.get('label[for=checkbox-agree-undefined]').click();
       cy.get('button').contains('Sign up').click();
       cy.get('.c-info-box').contains('you will receive an email to testoperator@example.com once your account is approved');
@@ -114,7 +114,7 @@ describe('User', () => {
 
       cy.get('#input-name').type('Super New Producer');
       cy.get('#input-details').type('Producer description');
-      cy.selectOption('[name=operator_type]', 'E', 'Estate');
+      cy.selectOption('[name=operatorType]', 'E', 'Estate');
       cy.get('#input-website').type('wrong website');
       cy.get('#input-website').clear();
       cy.get('#input-website').type('https://example.com');

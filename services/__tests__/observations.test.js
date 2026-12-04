@@ -42,20 +42,20 @@ describe('parseObservation', () => {
       id: '1',
       level: 2,
       operator: 'AFRIWOOD',
-      'operator-slug': 'afriwood',
+      operatorSlug: 'afriwood',
       observation: 'Logging outside the FMU',
       location: { lat: 3.5, lng: 11.2 },
-      'location-accuracy': 'Estimated location',
-      'operator-type': 'Logging company',
+      locationAccuracy: 'Estimated location',
+      operatorType: 'Logging company',
       report: 'https://example.org/report.pdf',
-      'report-title': 'Mission report',
+      reportTitle: 'Mission report',
       subcategory: 'Illegal logging',
       status: 7,
-      'litigation-status': 'none',
-      'mission-type': 'mandated',
-      'observer-types': ['NGO'],
-      'observer-organizations': [{ name: 'FODER', 'observer-type': 'NGO' }],
-      'relevant-operators': ['Other Ltd'],
+      litigationStatus: 'none',
+      missionType: 'mandated',
+      observerTypes: ['NGO'],
+      observerOrganizations: [{ name: 'FODER', 'observer-type': 'NGO' }],
+      relevantOperators: ['Other Ltd'],
       hidden: false
     });
   });
@@ -79,13 +79,13 @@ describe('parseObservation', () => {
       category: '',
       country: '',
       operator: false,
-      'operator-slug': null,
+      operatorSlug: null,
       location: {},
       report: null,
-      'report-title': null,
-      'mission-type': null,
-      'observer-types': [],
-      'relevant-operators': []
+      reportTitle: null,
+      missionType: null,
+      observerTypes: [],
+      relevantOperators: []
     });
   });
 
@@ -93,8 +93,8 @@ describe('parseObservation', () => {
     const inactive = { ...API_OBSERVATION.operator, 'is-active': false };
     const noFaId = { ...API_OBSERVATION.operator, 'fa-id': '' };
 
-    expect(parseObservation({ ...API_OBSERVATION, operator: inactive })['operator-slug']).toBeNull();
-    expect(parseObservation({ ...API_OBSERVATION, operator: noFaId })['operator-slug']).toBeNull();
+    expect(parseObservation({ ...API_OBSERVATION, operator: inactive }).operatorSlug).toBeNull();
+    expect(parseObservation({ ...API_OBSERVATION, operator: noFaId }).operatorSlug).toBeNull();
   });
 
   it('parses a list', () => {

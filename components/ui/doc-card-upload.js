@@ -27,8 +27,8 @@ const DEFAULT_BUTTONS = {
   not_required: true,
 };
 
-const DocCardUpload = (props) => {
-  const { status, buttons = DEFAULT_BUTTONS, title, docId, onChange, reason } = props;
+const DocCardUpload = ({ doc, properties, buttons = DEFAULT_BUTTONS, onChange }) => {
+  const { docId, status, title, reason } = doc;
   const date = useSelector(getOperatorDocumentationDate);
   const intl = useIntl();
 
@@ -38,7 +38,8 @@ const DocCardUpload = (props) => {
     modal.toggleModal(true, {
       children: DocModal,
       childrenProps: {
-        ...props,
+        doc,
+        properties,
         onChange: () => {
           toast.success(
             intl.formatMessage({ id: 'success', defaultMessage: 'Success!' }),
@@ -57,7 +58,8 @@ const DocCardUpload = (props) => {
     modal.toggleModal(true, {
       children: DocModal,
       childrenProps: {
-        ...props,
+        doc,
+        properties,
         notRequired: true,
         onChange: () => {
           toast.success(
@@ -77,7 +79,8 @@ const DocCardUpload = (props) => {
     modal.toggleModal(true, {
       children: DocModal,
       childrenProps: {
-        ...props,
+        doc,
+        properties,
         notRequired: !!reason,
         onChange: () => {
           toast.success(
@@ -219,12 +222,16 @@ const DocCardUpload = (props) => {
 };
 
 DocCardUpload.propTypes = {
-  status: PropTypes.string,
-  title: PropTypes.string,
-  docId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-  onChange: PropTypes.func,
+  // a parsed operator document, see parseDocument
+  doc: PropTypes.shape({
+    docId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    status: PropTypes.string,
+    title: PropTypes.string,
+    reason: PropTypes.string
+  }).isRequired,
+  properties: PropTypes.object,
   buttons: PropTypes.shape({}),
-  reason: PropTypes.string,
+  onChange: PropTypes.func
 };
 
 export default DocCardUpload;

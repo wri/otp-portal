@@ -29,7 +29,7 @@ function DocumentsByFMU({ documents, id, onChange }) {
               {sortBy(docs, ['position', 'title']).map((card) => (
                 <div key={card.id} className="columns small-12 medium-4">
                   <DocCard
-                    {...card}
+                    doc={card}
                     properties={{
                       type: 'operator',
                       id,
@@ -38,7 +38,7 @@ function DocumentsByFMU({ documents, id, onChange }) {
                   />
                   {user.canManageOperator(id) && (
                     <DocCardUpload
-                      {...card}
+                      doc={card}
                       properties={{
                         type: 'operator',
                         id,
