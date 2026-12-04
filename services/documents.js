@@ -1,6 +1,43 @@
 import API from 'services/api';
 import { fetchApi } from 'services/fetch-api';
 
+// 2024-03-04T00:00:00Z -> 2024/03/04; throws on a missing date
+const formatDocDate = (date) => new Date(date).toJSON().slice(0, 10).replace(/-/g, '/');
+
+// A country's required gov document and its first gov document, as the country doc cards use it
+export function parseGovDocument(requiredDoc) {
+  const doc = requiredDoc['gov-documents'][0];
+  const docType = requiredDoc['document-type'];
+  const group = requiredDoc['required-gov-document-group'];
+  const parentGroup = group.parent;
+  let url;
+  if (docType === 'link' || docType === 'stats') url = doc.link;
+  if (docType === 'file') url = doc.attachment?.url;
+
+  return {
+    id: doc.id,
+    docId: doc.id,
+    docType,
+    requiredDocId: requiredDoc.id,
+    url,
+    type: doc.type,
+    title: requiredDoc.name,
+    explanation: requiredDoc.explanation,
+    position: requiredDoc.position,
+    category: parentGroup ? parentGroup.name : group.name,
+    categoryPosition: parentGroup ? parentGroup.position : group.position,
+    subCategory: parentGroup ? group.name : null,
+    subCategoryPosition: parentGroup ? group.position : null,
+    status: doc.status,
+    reason: doc.reason,
+    startDate: formatDocDate(doc['start-date']),
+    endDate: doc['expire-date'] ? formatDocDate(doc['expire-date']) : null,
+    link: doc.link,
+    units: doc.units,
+    value: doc.value
+  };
+}
+
 // An operator document (or history entry) as the document cards and tables use it
 export function parseDocument(doc) {
   if (!doc) return null;
@@ -29,14 +66,8 @@ export function parseDocument(doc) {
     status: doc.status,
     reason: doc.reason,
     adminComment: doc['admin-comment'],
-    startDate: new Date(doc['start-date'])
-      .toJSON()
-      .slice(0, 10)
-      .replace(/-/g, '/'),
-    endDate: new Date(doc['expire-date'])
-      .toJSON()
-      .slice(0, 10)
-      .replace(/-/g, '/'),
+    startDate: formatDocDate(doc['start-date']),
+    endDate: formatDocDate(doc['expire-date']),
     annexes: doc['operator-document-annexes']
       ? doc['operator-document-annexes']
       : [],

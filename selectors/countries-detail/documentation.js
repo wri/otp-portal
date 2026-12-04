@@ -1,54 +1,11 @@
 import { createSelector } from '@reduxjs/toolkit';
+import { parseGovDocument } from 'services/documents';
 
-// Get the datasets and filters from state
-const countriesDetail = state => state.countriesDetail;
+const getRequiredGovDocuments = (state) => state.countriesDetail.data['required-gov-documents'];
 
-// Create a function to compare the current active datatasets and the current datasetsIds
 const getParsedDocumentation = createSelector(
-  countriesDetail,
-  (_countriesDetail) => {
-    let countryDocumentation = [];
-
-    if (_countriesDetail.data['required-gov-documents']) {
-      countryDocumentation = _countriesDetail.data['required-gov-documents'].map((requiredDoc) => {
-        const doc = requiredDoc['gov-documents'][0]
-        const docType = requiredDoc['document-type'];
-        let url;
-        if (docType === 'link' || docType === 'stats') url = doc.link;
-        if (docType === 'file') url = doc.attachment?.url;
-        const parentCategory = requiredDoc['required-gov-document-group'].parent;
-
-        return {
-          id: doc.id,
-          docId: doc.id,
-          docType,
-          requiredDocId: requiredDoc.id,
-          url,
-          type: doc.type,
-          title: requiredDoc.name,
-          explanation: requiredDoc.explanation,
-          position: requiredDoc.position,
-          category: parentCategory ? parentCategory.name : requiredDoc['required-gov-document-group'].name,
-          categoryPosition: parentCategory ? parentCategory.position : requiredDoc['required-gov-document-group'].position,
-          subCategory: parentCategory ? requiredDoc['required-gov-document-group'].name : null,
-          subCategoryPosition: parentCategory ? requiredDoc['required-gov-document-group'].position : null,
-          status: doc.status,
-          reason: doc.reason,
-          startDate: new Date(doc['start-date']).toJSON().slice(0, 10).replace(/-/g, '/'),
-          endDate: doc['expire-date'] ?
-            new Date(doc['expire-date']).toJSON().slice(0, 10).replace(/-/g, '/') :
-            null,
-
-          link: doc.link,
-          units: doc.units,
-          value: doc.value
-        };
-      });
-    }
-
-    return countryDocumentation;
-  }
+  getRequiredGovDocuments,
+  (requiredDocs) => (requiredDocs || []).map(parseGovDocument)
 );
-
 
 export { getParsedDocumentation };
