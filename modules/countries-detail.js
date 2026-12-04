@@ -1,6 +1,18 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { addApiCases, createApiThunk, createApiInitialState } from 'utils/redux-helpers';
 import { registerReducer } from 'modules/registry';
+import { parseGovDocument } from 'services/documents';
+
+// The country page: its texts and its parsed gov documents
+function parseCountryDetail(country) {
+  return {
+    id: country.id,
+    name: country.name,
+    overview: country.overview,
+    vpaOverview: country['vpa-overview'],
+    documents: (country['required-gov-documents'] || []).map(parseGovDocument)
+  };
+}
 
 export const getCountry = createApiThunk(
   'countriesDetail/getCountry',
@@ -15,7 +27,8 @@ export const getCountry = createApiThunk(
         'required-gov-documents.required-gov-document-group.parent',
         'required-gov-documents.gov-documents'
       ].join(',')
-    }
+    },
+    transformResponse: (data) => ({ data: parseCountryDetail(data) })
   }
 );
 

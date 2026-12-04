@@ -66,8 +66,8 @@ const DocModalFileSource = ({
   // operators.
   const operatorIds = useMemo(() => {
     if (user.isAdmin) return operatorId ? [operatorId] : [];
-    return user.operator_ids || [];
-  }, [user.isAdmin, user.operator_ids, operatorId]);
+    return user.operatorIds || [];
+  }, [user.isAdmin, user.operatorIds, operatorId]);
 
   const canSelectExisting = allowSelectExisting && operatorIds.length > 0;
   const onUploadTab = !canSelectExisting || fileTab === 'upload';
@@ -153,7 +153,7 @@ const DocModalFileSource = ({
               setFormValues({
                 source: selection,
                 startDate: toInputDate(selection.startDate),
-                expireDate: toInputDate(selection.endDate),
+                expireDate: toInputDate(selection.expireDate),
               });
             }}
             search={existingSearch}

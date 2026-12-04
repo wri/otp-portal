@@ -22,7 +22,7 @@ const UserEditForm = (props) => {
   const intl = useIntl();
   const dispatch = useDispatch();
   const { userProfile } = props;
-  const isOrganizationAccount = userProfile['organization-account'] === true;
+  const isOrganizationAccount = userProfile.organizationAccount === true;
 
   const handleSubmit = ({ form, setFormValues }) => {
     const attributes = {
@@ -98,8 +98,8 @@ const UserEditForm = (props) => {
   };
 
   const initialFormValues = {
-    firstName: userProfile['first-name'] || '',
-    lastName: userProfile['last-name'] || '',
+    firstName: userProfile.firstName || '',
+    lastName: userProfile.lastName || '',
     locale: userProfile.locale || 'en',
     password: '',
     passwordConfirmation: '',

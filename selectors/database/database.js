@@ -15,31 +15,20 @@ export const getParsedTableDocuments = createSelector(
           status: doc.status,
           country: doc.operator.country && doc.operator.country.name,
           operator: doc.operator.name,
-          'operator-slug': (doc.operator['fa-id']?.length && doc.operator['is-active'])
+          operatorSlug: (doc.operator['fa-id']?.length && doc.operator['is-active'])
             ? doc.operator.slug
             : null,
-          'forest-type': doc.fmu && doc.fmu['forest-type'],
+          forestType: doc.fmu && doc.fmu['forest-type'],
           fmu: doc.fmu || '',
-          'start-date': doc['start-date'],
-          'expire-date': doc['expire-date'],
+          startDate: doc['start-date'],
+          expireDate: doc['expire-date'],
           source: doc['source-type'],
           sourceInfo: doc['source-info'],
           document: doc.attachment,
           reason: doc.reason || '',
           annexes: doc['operator-document-annexes'],
-          'document-name':
-            (doc['required-operator-document'] &&
-              doc['required-operator-document'].name) ||
-            '',
-          'legal-category':
-            (doc['required-operator-document'] &&
-              doc['required-operator-document'][
-                'required-operator-document-group'
-              ] &&
-              doc['required-operator-document'][
-                'required-operator-document-group'
-              ].name) ||
-            '',
+          documentName: doc['required-operator-document']?.name || '',
+          legalCategory: doc['required-operator-document']?.['required-operator-document-group']?.name || '',
         })
       );
     }

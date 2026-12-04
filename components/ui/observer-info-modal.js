@@ -6,12 +6,12 @@ import { useIntl } from 'react-intl';
 
 const ObserverInfoModal = ({
   name,
-  'information-email': informationEmail,
-  'information-name': informationName,
-  'information-phone': informationPhone,
-  'data-email': dataEmail,
-  'data-name': dataName,
-  'data-phone': dataPhone
+  informationEmail,
+  informationName,
+  informationPhone,
+  dataEmail,
+  dataName,
+  dataPhone
 }) => {
   const intl = useIntl();
   return (
@@ -60,12 +60,12 @@ const ObserverInfoModal = ({
 
 ObserverInfoModal.propTypes = {
   name: PropTypes.string,
-  'information-email': PropTypes.string,
-  'information-name': PropTypes.string,
-  'information-phone': PropTypes.string,
-  'data-email': PropTypes.string,
-  'data-name': PropTypes.string,
-  'data-phone': PropTypes.string
+  informationEmail: PropTypes.string,
+  informationName: PropTypes.string,
+  informationPhone: PropTypes.string,
+  dataEmail: PropTypes.string,
+  dataName: PropTypes.string,
+  dataPhone: PropTypes.string
 };
 
 

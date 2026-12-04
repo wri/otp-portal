@@ -17,7 +17,7 @@ export function parseGovDocument(requiredDoc) {
   return {
     id: doc.id,
     docId: doc.id,
-    docType,
+    docType: docType,
     requiredDocId: requiredDoc.id,
     url,
     type: doc.type,
@@ -31,46 +31,53 @@ export function parseGovDocument(requiredDoc) {
     status: doc.status,
     reason: doc.reason,
     startDate: formatDocDate(doc['start-date']),
-    endDate: doc['expire-date'] ? formatDocDate(doc['expire-date']) : null,
+    expireDate: doc['expire-date'] ? formatDocDate(doc['expire-date']) : null,
     link: doc.link,
     units: doc.units,
     value: doc.value
   };
 }
 
+// An operator document annex; the dates stay as the API sends them
+function parseAnnex(annex) {
+  return {
+    id: annex.id,
+    name: annex.name,
+    status: annex.status,
+    attachment: annex.attachment,
+    invalidationReason: annex['invalidation-reason'],
+    startDate: annex['start-date'],
+    expireDate: annex['expire-date'],
+  };
+}
+
 // An operator document (or history entry) as the document cards and tables use it
 export function parseDocument(doc) {
   if (!doc) return null;
+  const required = doc['required-operator-document'];
+  const group = required['required-operator-document-group'];
 
   return {
     id: doc.id,
     docId: doc['operator-document-id'] || doc.id,
     fmu: doc.fmu,
-    requiredDocId: doc['required-operator-document'].id,
+    requiredDocId: required.id,
     url: doc.attachment?.url,
     type: doc.type,
     source: doc['source-type'],
     sourceInfo: doc['source-info'],
-    title: doc['required-operator-document'].name,
+    title: required.name,
     public: doc.public,
-    explanation: doc['required-operator-document'].explanation,
-    position: doc['required-operator-document'].position,
-    category:
-      doc['required-operator-document'][
-        'required-operator-document-group'
-      ].name,
-    categoryPosition:
-      doc['required-operator-document'][
-        'required-operator-document-group'
-      ].position,
+    explanation: required.explanation,
+    position: required.position,
+    category: group.name,
+    categoryPosition: group.position,
     status: doc.status,
     reason: doc.reason,
     adminComment: doc['admin-comment'],
     startDate: formatDocDate(doc['start-date']),
-    endDate: formatDocDate(doc['expire-date']),
-    annexes: doc['operator-document-annexes']
-      ? doc['operator-document-annexes']
-      : [],
+    expireDate: formatDocDate(doc['expire-date']),
+    annexes: (doc['operator-document-annexes'] || []).map(parseAnnex),
   };
 }
 

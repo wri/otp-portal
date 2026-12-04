@@ -17,7 +17,7 @@ export const getUserOperator = createServiceThunk(
 
 export const getUserProfile = createServiceThunk(
   'user/getUserProfile',
-  (_arg, { user }) => fetchUserProfile(user.user_id).then((data) => ({ data }))
+  (_arg, { user }) => fetchUserProfile(user.userId).then((data) => ({ data }))
 );
 
 const userSlice = createSlice({
@@ -49,7 +49,7 @@ export function saveUser({ body }) {
 }
 
 export function updateUserProfile({ attributes }) {
-  return (dispatch, getState) => patchUserProfile(getState().user.user_id, { attributes });
+  return (dispatch, getState) => patchUserProfile(getState().user.userId, { attributes });
 }
 
 export default userSlice.reducer;

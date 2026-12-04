@@ -112,10 +112,10 @@ const NewOperator = ({ onSubmit }) => {
                       label: intl.formatMessage({ id: t.label })
                     }))}
                     properties={{
-                      name: 'operator_type',
+                      name: 'operatorType',
                       label: intl.formatMessage({ id: 'signup.operators.form.field.operator_type' }),
                       required: true,
-                      instanceId: 'select.operator_type',
+                      instanceId: 'select.operatorType',
                       placeholder: ''
                     }}
                   >

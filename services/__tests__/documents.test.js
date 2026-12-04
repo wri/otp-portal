@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { parseGovDocument } from '../documents';
+import { parseDocument, parseGovDocument } from '../documents';
 
 const govDoc = (overrides = {}) => ({
   id: '100',
@@ -47,7 +47,7 @@ describe('parseGovDocument', () => {
       status: 'doc_valid',
       reason: null,
       startDate: '2024/03/04',
-      endDate: null,
+      expireDate: null,
       link: 'https://example.org/doc',
       units: null,
       value: null
@@ -82,6 +82,73 @@ describe('parseGovDocument', () => {
   it('formats the expiry date when there is one', () => {
     const expiring = requiredDoc({ 'gov-documents': [govDoc({ 'expire-date': '2027-12-31T00:00:00Z' })] });
 
-    expect(parseGovDocument(expiring).endDate).toBe('2027/12/31');
+    expect(parseGovDocument(expiring).expireDate).toBe('2027/12/31');
+  });
+});
+
+const operatorDoc = (overrides = {}) => ({
+  id: '200',
+  type: 'operator-document-histories',
+  'operator-document-id': '20',
+  status: 'doc_valid',
+  reason: null,
+  public: true,
+  'source-type': 'company',
+  'source-info': null,
+  'admin-comment': null,
+  fmu: { id: '5', name: 'FMU 5' },
+  attachment: { url: 'https://example.org/doc.pdf' },
+  'start-date': '2024-03-04T00:00:00Z',
+  'expire-date': '2027-12-31T00:00:00Z',
+  'operator-document-annexes': [{ id: '9', name: 'Map', status: 'doc_valid', attachment: { url: 'https://example.org/map.pdf' }, 'invalidation-reason': null, 'start-date': '2024-03-04', 'expire-date': null }],
+  'required-operator-document': {
+    id: '2',
+    name: 'Harvest permit',
+    explanation: 'Yearly',
+    position: 4,
+    'required-operator-document-group': { name: 'Harvesting', position: 3 }
+  },
+  ...overrides
+});
+
+describe('parseDocument', () => {
+  it('flattens an operator document and its required document', () => {
+    expect(parseDocument(operatorDoc())).toEqual({
+      id: '200',
+      docId: '20',
+      fmu: { id: '5', name: 'FMU 5' },
+      requiredDocId: '2',
+      url: 'https://example.org/doc.pdf',
+      type: 'operator-document-histories',
+      source: 'company',
+      sourceInfo: null,
+      title: 'Harvest permit',
+      public: true,
+      explanation: 'Yearly',
+      position: 4,
+      category: 'Harvesting',
+      categoryPosition: 3,
+      status: 'doc_valid',
+      reason: null,
+      adminComment: null,
+      startDate: '2024/03/04',
+      expireDate: '2027/12/31',
+      annexes: [{
+        id: '9',
+        name: 'Map',
+        status: 'doc_valid',
+        attachment: { url: 'https://example.org/map.pdf' },
+        invalidationReason: null,
+        startDate: '2024-03-04',
+        expireDate: null
+      }]
+    });
+  });
+
+  it('falls back to its own id and no annexes', () => {
+    const doc = parseDocument(operatorDoc({ 'operator-document-id': null, 'operator-document-annexes': undefined }));
+
+    expect(doc.docId).toBe('200');
+    expect(doc.annexes).toEqual([]);
   });
 });

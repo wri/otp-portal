@@ -17,7 +17,7 @@ function MobileMenu({ className }) {
   const intl = useIntl();
   const countries = useSelector((state) => state.countries);
   const user = useUser();
-  const navCountries = (countries.data || []).filter(c => (c['required-gov-documents'] || []).length);
+  const navCountries = (countries.data || []).filter(c => c.hasGovDocuments);
 
   const elements = [
     process.env.FEATURE_COUNTRY_PAGES === 'true' && {

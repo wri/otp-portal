@@ -1,6 +1,6 @@
 import { fetchCountries } from 'services/countries';
 import { fetchFreeFmus } from 'services/operators';
-import { groupBy, sortBy } from 'utils/general';
+import { sortBy } from 'utils/general';
 
 const HELPERS_REGISTER = {
   getCountries(lang) {
@@ -12,24 +12,6 @@ const HELPERS_REGISTER = {
       label: record.name,
       value: record.id
     })), 'label');
-  },
-
-  getFMUCertificationsValues(fmus) {
-    const fmusGroups = groupBy(fmus, 'id');
-    Object.keys(fmusGroups).forEach((id) => {
-      fmusGroups[id] = [
-        !!fmusGroups[id][0]['certification-fsc'] && 'fsc',
-        !!fmusGroups[id][0]['certification-fsc-cw'] && 'fsc-cw',
-        !!fmusGroups[id][0]['certification-ls'] && 'ls',
-        !!fmusGroups[id][0]['certification-pafc'] && 'pafc',
-        !!fmusGroups[id][0]['certification-pefc'] && 'pefc',
-        !!fmusGroups[id][0]['certification-pbn'] && 'pbn',
-        !!fmusGroups[id][0]['certification-olb'] && 'olb',
-        !!fmusGroups[id][0]['certification-tlv'] && 'tlv'
-      ].filter(x => !!x);
-    });
-
-    return fmusGroups;
   },
 
   getOperatorTypes() {
@@ -59,7 +41,7 @@ const HELPERS_REGISTER = {
       fmus,
       logo,
       name,
-      operator_type,
+      operatorType,
       website
     } = form;
 
@@ -70,7 +52,7 @@ const HELPERS_REGISTER = {
         attributes: {
           name,
           details,
-          'operator-type': operator_type,
+          'operator-type': operatorType,
           website,
           logo,
           address

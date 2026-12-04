@@ -96,9 +96,7 @@ export const getTable = createSelector(
     if (activeCertifications) {
       operatorsTable = operatorsTable.filter(o => {
         return o.fmus.some(f => {
-          return activeCertifications.some(ac => {
-            return f[`certification-${ac}`];
-          });
+          return activeCertifications.some(ac => f.certifications.includes(ac));
         });
       });
     }
@@ -120,7 +118,7 @@ export const getTable = createSelector(
       ranking: o.ranking,
       score: o.score || 0,
       observations: o.observations,
-      obsPerVisit: o['obs-per-visit'],
+      obsPerVisit: o.obsPerVisit,
       documentation: HELPERS_DOC.getPercentage(o),
       fmus: o.fmus,
       fmusLenght: o.fmus ? o.fmus.length : 0,

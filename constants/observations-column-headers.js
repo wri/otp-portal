@@ -17,14 +17,27 @@ export const tableCheckboxes = [
   'level',
   'report',
   'evidence',
-  'litigation-status',
-  'observer-organizations',
-  'mission-type',
-  'operator-type',
+  'litigationStatus',
+  'observerOrganizations',
+  'missionType',
+  'operatorType',
   'subcategory',
-  'relevant-operators',
+  'relevantOperators',
   'location'
 ];
+
+// Translation keys of the column checkboxes, where they differ from the column id
+const COLUMN_LABEL_IDS = {
+  level: 'severity',
+  observation: 'detail',
+  litigationStatus: 'litigation-status',
+  observerOrganizations: 'observer-organizations',
+  missionType: 'mission-type',
+  operatorType: 'operator-type',
+  relevantOperators: 'relevant-operators',
+};
+
+export const getColumnLabelId = (column) => COLUMN_LABEL_IDS[column] || column;
 
 export function getColumnHeaders(intl) {
   return [
@@ -59,7 +72,7 @@ export function getColumnHeaders(intl) {
       maxWidth: 250,
       autoWidth: true,
       Cell: (attr) => {
-        const slug = attr.original['operator-slug'];
+        const slug = attr.original.operatorSlug;
 
         if (slug) {
           return <Link href={`/operators/${slug}/overview`}>{attr.value}</Link>;
@@ -94,7 +107,7 @@ export function getColumnHeaders(intl) {
           {intl.formatMessage({ id: 'relevant-operators' })}
         </span>
       ),
-      accessor: 'relevant-operators',
+      accessor: 'relevantOperators',
       headerClassName: '-a-left',
       className: 'relevant-operators',
       minWidth: 200,
@@ -125,7 +138,7 @@ export function getColumnHeaders(intl) {
           {intl.formatMessage({ id: 'mission-type', defaultMessage: 'Mission Type' })}
         </span>
       ),
-      accessor: 'mission-type',
+      accessor: 'missionType',
       headerClassName: '-a-left',
       minWidth: 100,
       autoWidth: true,
@@ -137,7 +150,7 @@ export function getColumnHeaders(intl) {
           {intl.formatMessage({ id: 'observer-organizations' })}
         </span>
       ),
-      accessor: 'observer-organizations',
+      accessor: 'observerOrganizations',
       headerClassName: '-a-left',
       className: 'observer-organizations',
       minWidth: 120,
@@ -150,7 +163,7 @@ export function getColumnHeaders(intl) {
               {index === 0 ? '' : ', '}
               {observer.name}
 
-              {observer['public-info'] && (
+              {observer.publicInfo && (
                 <Tooltip
                   placement="top"
                   overlay={
@@ -185,7 +198,7 @@ export function getColumnHeaders(intl) {
           {intl.formatMessage({ id: 'operator-type' })}
         </span>
       ),
-      accessor: 'operator-type',
+      accessor: 'operatorType',
       headerClassName: '-a-left',
       className: 'operator-type',
       minWidth: 100,
@@ -247,7 +260,7 @@ export function getColumnHeaders(intl) {
           {intl.formatMessage({ id: 'litigation-status' })}
         </span>
       ),
-      accessor: 'litigation-status',
+      accessor: 'litigationStatus',
       headerClassName: '-a-left',
       className: 'litigation-status',
       minWidth: 150,
@@ -308,7 +321,7 @@ export function getColumnHeaders(intl) {
               href={attr.value}
               target="_blank"
               className="report-item"
-              title={attr.original['report-title']}
+              title={attr.original.reportTitle}
             >
               <Icon className="" name="icon-file-empty" />
             </a>

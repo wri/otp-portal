@@ -28,15 +28,11 @@ function DocumentsByOperator(props) {
   const renderDocs = (docs) => {
     return docs.map(card => (
       <div key={card.id} className="columns small-12">
-        <CountryDocCard {...card} />
+        <CountryDocCard doc={card} />
 
         {user.canManageCountry(id) && (
           <CountryDocCardUpload
-            {...card}
-            properties={{
-              type: 'government',
-              id
-            }}
+            doc={card}
             onChange={() => dispatch(getCountry(id))}
           />
         )}

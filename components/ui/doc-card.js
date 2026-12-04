@@ -24,11 +24,14 @@ const DEFAULT_LAYOUT = {
   annexes: true
 };
 
-const DocCard = (props) => {
+const DocCard = ({ doc, properties, layout = DEFAULT_LAYOUT, onChange }) => {
   const intl = useIntl();
   const user = useUser();
   const [annexTooltipVisible, setAnnexTooltipVisible] = useState(undefined);
-  const { url, status, public: publicState, title, reason, source, sourceInfo, explanation, adminComment, startDate, endDate, properties, annexes = NO_ANNEXES, layout = DEFAULT_LAYOUT, onChange } = props;
+  const {
+    docId, url, status, public: publicState, title, reason, source, sourceInfo, explanation, adminComment,
+    startDate, expireDate, annexes = NO_ANNEXES
+  } = doc;
   const withFile = !!url;
 
 
@@ -87,8 +90,8 @@ const DocCard = (props) => {
     modal.toggleModal(true, {
       children: DocAnnexesModal,
       childrenProps: {
-        docId: props.docId,
-        title: props.title,
+        docId,
+        title,
         operatorId: properties.type === 'operator' ? properties.id : null,
         onChange: () => {
           toast.success(
@@ -112,11 +115,11 @@ const DocCard = (props) => {
     modal.toggleModal(true, {
       children: DocAnnexesModal,
       childrenProps: {
-        docId: props.docId,
+        docId,
         operatorId: properties.type === 'operator' ? properties.id : null,
         id: annex.id,
-        startDate: annex['start-date'],
-        expireDate: annex['expire-date'],
+        startDate: annex.startDate,
+        expireDate: annex.expireDate,
         name: annex.name,
         url: annex.attachment.url,
         onChange: () => {
@@ -238,13 +241,13 @@ const DocCard = (props) => {
       {withFile && status !== 'doc_not_provided' && status !== 'doc_not_required' &&
         <div className="doc-card-content-container">
           <header className="doc-card-header">
-            {startDate !== endDate &&
+            {startDate !== expireDate &&
               <div className="doc-card-date">
                 <span>
                   {intl.formatMessage({ id: 'expiration' })}:
                 </span>
                 <span className="-date">
-                  {intl.formatDate(endDate, {
+                  {intl.formatDate(expireDate, {
                     day: '2-digit',
                     month: '2-digit',
                     year: 'numeric'
@@ -278,13 +281,13 @@ const DocCard = (props) => {
       {!withFile && status !== 'doc_not_provided' && status !== 'doc_not_required' &&
         <div>
           <header className="doc-card-header">
-            {startDate !== endDate &&
+            {startDate !== expireDate &&
               <div className="doc-card-date">
                 <span>
                   {intl.formatMessage({ id: 'expiration' })}:
                 </span>
                 <span className="-date">
-                  {intl.formatDate(endDate, {
+                  {intl.formatDate(expireDate, {
                     day: '2-digit',
                     month: '2-digit',
                     year: 'numeric'
@@ -349,19 +352,23 @@ const DocCard = (props) => {
 };
 
 DocCard.propTypes = {
-  url: PropTypes.string,
-  status: PropTypes.string,
-  public: PropTypes.bool,
-  title: PropTypes.string,
-  reason: PropTypes.string,
-  source: PropTypes.string,
-  sourceInfo: PropTypes.string,
-  explanation: PropTypes.string,
-  adminComment: PropTypes.string,
-  startDate: PropTypes.string,
-  endDate: PropTypes.string,
+  // a parsed operator document, see parseDocument
+  doc: PropTypes.shape({
+    docId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    url: PropTypes.string,
+    status: PropTypes.string,
+    public: PropTypes.bool,
+    title: PropTypes.string,
+    reason: PropTypes.string,
+    source: PropTypes.string,
+    sourceInfo: PropTypes.string,
+    explanation: PropTypes.string,
+    adminComment: PropTypes.string,
+    startDate: PropTypes.string,
+    expireDate: PropTypes.string,
+    annexes: PropTypes.array
+  }).isRequired,
   properties: PropTypes.object,
-  annexes: PropTypes.array,
   layout: PropTypes.shape({}),
   onChange: PropTypes.func
 };

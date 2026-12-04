@@ -58,7 +58,7 @@ const databaseSlice = createSlice({
       loading: false,
       error: false,
     },
-    columns: ['country', 'document', 'forest-type', 'document-name', 'status', 'operator', 'fmu'],
+    columns: ['country', 'document', 'forestType', 'documentName', 'status', 'operator', 'fmu'],
   },
   reducers: {
     setFiltersDocuments: (state, action) => {

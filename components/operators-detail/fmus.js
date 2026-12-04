@@ -225,7 +225,7 @@ class OperatorsDetailFMUs extends React.Component {
     });
 
     const certifications = CERTIFICATIONS.filter(
-      ({ value }) => fmu[`certification-${value}`]
+      ({ value }) => (fmu.certifications || []).includes(value)
     ).map((ct) => ct.label);
 
     // use loaded operator data to not have flickering message when more fmus data is still loading (fmus property)

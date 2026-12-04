@@ -2,28 +2,29 @@ import { describe, it, expect } from 'vitest';
 
 import { getActiveCountries, getTable } from '../operators-ranking';
 
+// parsed operators, as the ranking thunk stores them
 const OPERATORS = [
   {
     id: '1',
     name: 'AFRIWOOD INDUSTRIES',
     slug: 'afriwood-industries',
     country: { id: '7', name: 'Congo' },
-    fmus: [{ name: 'Nkola', 'certification-fsc': true }],
+    fmus: [{ name: 'Nkola', certifications: ['fsc'] }],
     score: 0.5,
     ranking: 1,
     observations: [],
-    'obs-per-visit': 2,
-    'percentage-valid-documents-all': 0.75
+    obsPerVisit: 2,
+    percentageValidDocumentsAll: 0.75
   },
   {
     id: '2',
     name: 'Lorem Ipsum',
     slug: 'lorem-ipsum',
     country: { id: '47', name: 'Cameroon' },
-    fmus: [{ name: 'Ngombe', 'certification-olb': true }, { name: 'Cayo' }],
+    fmus: [{ name: 'Ngombe', certifications: ['olb'] }, { name: 'Cayo', certifications: [] }],
     ranking: 2,
     observations: [],
-    'obs-per-visit': 0
+    obsPerVisit: 0
   }
 ];
 

@@ -24,13 +24,13 @@ const UserMenuList = ({ className, listItemClassName }) => {
       size: '-auto'
     });
   }
-  const userOperators = operators.filter(o => user.operator_ids.includes(+o.id));
+  const userOperators = operators.filter(o => user.operatorIds.includes(+o.id));
 
   return (
     <ul className={className}>
       <li className={listItemClassName}>
         <a onClick={handleNotificationsClick}>
-          Notifications ({uniqBy(notifications, 'operator-document-id').length})
+          Notifications ({uniqBy(notifications, 'operatorDocumentId').length})
         </a>
       </li>
       <li className={listItemClassName}>

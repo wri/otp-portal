@@ -26,7 +26,7 @@ function NavigationList({ footer = false, className }) {
       '-active': pathname.includes(router.pathname),
     });
   }
-  const navCountries = (countries.data || []).filter(c => (c['required-gov-documents'] || []).length);
+  const navCountries = (countries.data || []).filter(c => c.hasGovDocuments);
 
   const elements = [
     footer && LanguageDropdown,

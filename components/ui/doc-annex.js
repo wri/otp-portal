@@ -20,16 +20,16 @@ function AnnexTooltip({ annex, editable, onRemove, onEdit }) {
         {editable && annex.status !== "doc_valid" && (
           <span className={`status-tag -${annex.status}`}>{intl.formatMessage({ id: 'annex_' + annex.status, defaultMessage: annex.status })}</span>
         )}
-        {editable && annex.status === "doc_invalid" && annex['invalidation-reason'] && (
+        {editable && annex.status === "doc_invalid" && annex.invalidationReason && (
           <>
             <dt><strong>{intl.formatMessage({ id: 'annex.invalidation_reason' })}:</strong></dt>
-            <dd>{annex['invalidation-reason']}</dd>
+            <dd>{annex.invalidationReason}</dd>
           </>
         )}
         <dt><strong>{intl.formatMessage({ id: 'annex.start_date' })}:</strong></dt>
-        <dd>{annex['start-date'] ? formatDate(annex['start-date']) : '-'}</dd>
+        <dd>{annex.startDate ? formatDate(annex.startDate) : '-'}</dd>
         <dt><strong>{intl.formatMessage({ id: 'annex.expiry_date' })}:</strong></dt>
-        <dd>{annex['expire-date'] ? formatDate(annex['expire-date']) : '-'}</dd>
+        <dd>{annex.expireDate ? formatDate(annex.expireDate) : '-'}</dd>
         <dt><strong>File:</strong></dt>
         <dd>
           {annex.attachment &&

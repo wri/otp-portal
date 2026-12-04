@@ -99,7 +99,7 @@ function DocumentsByOperator({ groupedByCategory, searchText, id }) {
                   {sortBy(producerDocs, ['position', 'title']).map((card) => (
                     <div key={card.id} className="columns small-12 medium-4">
                       <DocCard
-                        {...card}
+                        doc={card}
                         properties={{
                           type: 'operator',
                           id,
@@ -109,7 +109,7 @@ function DocumentsByOperator({ groupedByCategory, searchText, id }) {
 
                       {user.canManageOperator(id) && (
                         <DocCardUpload
-                          {...card}
+                          doc={card}
                           properties={{
                             type: 'operator',
                             id,
