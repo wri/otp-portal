@@ -1,6 +1,5 @@
 import { createSelector } from '@reduxjs/toolkit';
 import { sortBy, uniqBy } from 'utils/general';
-import { parseDocument } from 'services/documents';
 import { getTodayDate } from 'utils/documentation';
 
 // Get the datasets and filters from state
@@ -15,17 +14,9 @@ const getParsedDocumentation = createSelector(
   [operatorDocumentation, getOperatorDocumentationFMU],
   (documentation, fmu) => {
     if (!documentation.data) return null;
+    if (!fmu) return documentation.data;
 
-    return documentation.data
-      .filter((doc) => !doc['required-operator-document']['contract-signature'])
-      .filter((doc) => !fmu || (doc.fmu && doc.fmu.id === fmu.id))
-      .map((doc) => {
-        try {
-          return parseDocument(doc);
-        } catch (error) {
-          return null;
-        }
-      });
+    return documentation.data.filter((doc) => doc.fmu && doc.fmu.id === fmu.id);
   }
 );
 

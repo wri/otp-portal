@@ -1,7 +1,6 @@
 import React from 'react';
 
 // Selectors
-import { getParsedObservations } from 'selectors/operators-detail/observations';
 
 // Redux
 import { useSelector } from 'react-redux';
@@ -14,7 +13,7 @@ import OperatorsDetailObservations from 'components/operators-detail/observation
 
 const OperatorsDetailObservationsPage = () => {
   const operatorsDetail = useSelector((state) => state.operatorsDetail);
-  const operatorObservations = useSelector(getParsedObservations);
+  const operatorObservations = useSelector((state) => state.operatorsDetail.observations.data);
   return (
     <Layout operatorObservations={operatorObservations}>
       <OperatorsDetailObservations

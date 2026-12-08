@@ -2,6 +2,7 @@ import API from 'services/api';
 import { fetchApi } from 'services/fetch-api';
 import { parseDocument } from 'services/documents';
 import { parseOperator } from 'services/operator-parsers';
+import { parseObservations } from 'services/observations';
 
 // Operator detail pages. These carry the session: owners and admins see unpublished documents
 // and observations. `cache` is true when switching tabs, 'reload' after the user changed a document.
@@ -45,7 +46,17 @@ export function fetchOperatorDocumentation(operatorId, date, { locale, cache = t
       'filter[operator-id]': operatorId,
       'filter[date]': date,
     }
-  });
+  }).then((data) => data
+    // the contract signature is shown on its own, see fetchOperatorPublicationAuthorization
+    .filter((doc) => !doc['required-operator-document']['contract-signature'])
+    .map((doc) => {
+      try {
+        return parseDocument(doc);
+      } catch (error) {
+        return null;
+      }
+    })
+    .filter(Boolean));
 }
 
 export function fetchOperatorObservations(operatorId, { locale, cache = true } = {}) {
@@ -63,7 +74,7 @@ export function fetchOperatorObservations(operatorId, { locale, cache = true } =
       'filter[operator]': operatorId,
       'filter[hidden]': 'all'
     }
-  });
+  }).then(parseObservations);
 }
 
 export function fetchOperatorPublicationAuthorization(operatorId, { locale, cache = true } = {}) {

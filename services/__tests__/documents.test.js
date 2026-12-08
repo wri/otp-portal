@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { parseDocument, parseGovDocument } from '../documents';
+import { parseDatabaseDocument, parseDocument, parseGovDocument } from '../documents';
 
 const govDoc = (overrides = {}) => ({
   id: '100',
@@ -150,5 +150,34 @@ describe('parseDocument', () => {
 
     expect(doc.docId).toBe('200');
     expect(doc.annexes).toEqual([]);
+  });
+});
+
+describe('parseDatabaseDocument', () => {
+  const row = (overrides = {}) => parseDatabaseDocument(operatorDoc({
+    operator: { name: 'AFRIWOOD', slug: 'afriwood', 'fa-id': 'fa-9', 'is-active': true, country: { name: 'Congo' } },
+    fmu: { id: '5', name: 'Nkola', 'forest-type': 'fmu' },
+    ...overrides
+  }));
+
+  it('flattens a document into a table row', () => {
+    expect(row()).toMatchObject({
+      id: '200',
+      country: 'Congo',
+      operator: 'AFRIWOOD',
+      operatorSlug: 'afriwood',
+      forestType: 'fmu',
+      startDate: '2024-03-04T00:00:00Z',
+      expireDate: '2027-12-31T00:00:00Z',
+      source: 'company',
+      documentName: 'Harvest permit',
+      legalCategory: 'Harvesting'
+    });
+    expect(row().annexes[0]).toMatchObject({ id: '9', name: 'Map' });
+  });
+
+  it('links the operator only when it is active with a forest atlas id', () => {
+    const inactive = { name: 'X', slug: 'x', 'fa-id': 'fa-1', 'is-active': false };
+    expect(row({ operator: inactive }).operatorSlug).toBeNull();
   });
 });

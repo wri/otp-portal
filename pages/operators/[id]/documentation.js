@@ -1,7 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 
 // Selectors
-import { getParsedObservations } from 'selectors/operators-detail/observations';
 import { getParsedDocumentation } from 'selectors/operators-detail/documentation';
 
 // Redux
@@ -21,7 +20,7 @@ import useUser from 'hooks/use-user';
 const OperatorsDetailDocumentationPage = () => {
   const dispatch = useDispatch();
   const operatorsDetail = useSelector((state) => state.operatorsDetail);
-  const operatorObservations = useSelector(getParsedObservations);
+  const operatorObservations = useSelector((state) => state.operatorsDetail.observations.data);
   const operatorDocumentation = useSelector(getParsedDocumentation);
   const user = useUser();
   const date = operatorsDetail?.date?.toString();

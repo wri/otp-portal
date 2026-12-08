@@ -11,7 +11,6 @@ import getBBox from '@turf/bbox';
 import modal from 'services/modal';
 import useDeepCompareEffect from 'hooks/use-deep-compare-effect';
 
-import { getParsedTableObservations } from 'selectors/observations/parsed-table-observations';
 import { getParsedChartObservations } from 'selectors/observations/parsed-chart-observations';
 import {
   getObservationsLayers,
@@ -63,7 +62,6 @@ const ObservationsPage = (props) => {
   const dispatch = useDispatch();
   const observations = useSelector((state) => state.observations);
   const parsedFilters = useSelector(getParsedFilters);
-  const parsedTableObservations = useSelector(getParsedTableObservations);
   const parsedChartObservations = useSelector(getParsedChartObservations);
   const observationsLayers = useSelector(getObservationsLayers);
   const interactiveLayerIds = useSelector(getObservationsInteractiveLayersIds);
@@ -312,7 +310,7 @@ const ObservationsPage = (props) => {
             <Table
               className="-fit-to-page"
               sortable
-              data={parsedTableObservations}
+              data={observations.data}
               options={{
                 columns: columnHeaders.filter((header) =>
                   observations.columns.includes(header.accessor)

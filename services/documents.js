@@ -81,6 +81,31 @@ export function parseDocument(doc) {
   };
 }
 
+// A row of the documents database table; the keys are the table's column ids
+export function parseDatabaseDocument(doc) {
+  const required = doc['required-operator-document'];
+  const { operator, fmu } = doc;
+
+  return {
+    id: doc.id,
+    status: doc.status,
+    country: operator.country && operator.country.name,
+    operator: operator.name,
+    operatorSlug: (operator['fa-id']?.length && operator['is-active']) ? operator.slug : null,
+    forestType: fmu && fmu['forest-type'],
+    fmu: fmu || '',
+    startDate: doc['start-date'],
+    expireDate: doc['expire-date'],
+    source: doc['source-type'],
+    sourceInfo: doc['source-info'],
+    document: doc.attachment,
+    reason: doc.reason || '',
+    annexes: (doc['operator-document-annexes'] || []).map(parseAnnex),
+    documentName: required?.name || '',
+    legalCategory: required?.['required-operator-document-group']?.name || '',
+  };
+}
+
 const INCLUDE = [
   'operator',
   'required-operator-document',

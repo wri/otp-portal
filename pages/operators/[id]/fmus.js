@@ -11,7 +11,6 @@ import Layout, { getInitialProps } from 'components/operators-detail/layout';
 import OperatorsDetailFMUs from 'components/operators-detail/fmus';
 
 // Selectors
-import { getParsedObservations } from 'selectors/operators-detail/observations';
 
 import { getOperatorBySlug } from 'modules/operators-detail';
 
@@ -19,7 +18,7 @@ const OperatorsDetailFMUsPage = () => {
   const router = useRouter();
   const dispatch = useDispatch();
   const operatorsDetail = useSelector((state) => state.operatorsDetail);
-  const operatorObservations = useSelector(getParsedObservations);
+  const operatorObservations = useSelector((state) => state.operatorsDetail.observations.data);
   // Client routing between two operators' fmus pages keeps this page mounted, and
   // getInitialProps loads the new operator without fmus - so re-run on change.
   // Use the store's slug: it updates before router.query, which would still name

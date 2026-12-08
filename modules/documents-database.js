@@ -5,6 +5,7 @@ import { encode, decode, parseObjectSelectOptions, getApiFiltersParams } from 'u
 import { setUrlParam } from 'utils/url';
 import { addApiCases, createApiThunk } from 'utils/redux-helpers';
 import { registerReducer } from 'modules/registry';
+import { parseDatabaseDocument } from 'services/documents';
 
 export const getDocumentsDatabase = createApiThunk(
   'database/getDocumentsDatabase',
@@ -32,9 +33,12 @@ export const getDocumentsDatabase = createApiThunk(
         ...getApiFiltersParams(filters)
       }
     },
-    transformResponse: (data, response) => {
-      return { data, pageCount: response.meta['page-count'] }
-    }
+    transformResponse: (data, response) => ({
+      data: data
+        .filter((doc) => !doc['required-operator-document']['contract-signature'])
+        .map(parseDatabaseDocument),
+      pageCount: response.meta['page-count']
+    })
   }
 )
 

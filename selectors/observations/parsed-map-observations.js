@@ -5,7 +5,6 @@ import { isEmpty, sortBy } from 'utils/general';
 import { createSelector } from '@reduxjs/toolkit';
 import { spiderifyCluster, getStyleLayerId } from 'components/map/layer-manager/utils';
 
-import { parseObservation } from 'services/observations';
 import { omitBy } from 'utils/general';
 
 // The spider leaves declare their own style layer id, so the page can test a clicked feature
@@ -23,29 +22,10 @@ const observations = state => state.observations.data;
 const cluster = state => state.observations.cluster;
 const zoom = state => state.observations.map.zoom;
 
-const getLocation = (obs = {}) => {
-  if (obs.lat && obs.lng) {
-    return [
-      Number(obs.lng),
-      Number(obs.lat),
-    ];
-  }
-
-
-  // if (obs.fmu) {
-  //   console.log(obs);
-  // }
-
-  // if (obs.country && obs.country['country-centroid']) {
-  //   const centroid = obs.country['country-centroid'];
-
-  //   return [
-  //     centroid.coordinates[0],
-  //     centroid.coordinates[1]
-  //   ];
-  // }
-  return null;
-};
+// [lng, lat] of an observation with its own coordinates; the others stay off the map
+const getLocation = ({ location }) => (
+  location.lat && location.lng ? [location.lng, location.lat] : null
+);
 
 /**
  * The spider legs and leaves for an expanded cluster. Depends on zoom because the leaves are
@@ -152,8 +132,8 @@ const getObservationsLayer = createSelector(
         features: (_observations || []).filter(o => getLocation(o)).map(obs => ({
           type: 'Feature',
           properties: omitBy({
-            ...parseObservation(obs),
-            observerOrganizations: obs.observers.map(o => o.name).join(', '),
+            ...obs,
+            observerOrganizations: obs.observerOrganizations.map(o => o.name).join(', '),
             fmu: !!obs.fmu && obs.fmu.name
           }, val => val === null || val === undefined || val === "" || (Array.isArray(val) && val.length === 0)),
           geometry: {

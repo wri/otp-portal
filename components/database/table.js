@@ -12,7 +12,6 @@ import { useDispatch, useSelector } from 'react-redux';
 // Intl
 import { useIntl } from 'react-intl';
 
-import { getParsedTableDocuments } from 'selectors/database/database';
 import { setActiveColumns, setPage } from 'modules/documents-database';
 
 // Translation keys of the column checkboxes, where they differ from the column id
@@ -28,7 +27,6 @@ function DatabaseTable() {
   const intl = useIntl();
   const dispatch = useDispatch();
   const database = useSelector((state) => state.database);
-  const parsedTableDocuments = useSelector(getParsedTableDocuments);
   const inputs = [
     'country',
     'operator',
@@ -270,7 +268,7 @@ function DatabaseTable() {
 
         <Table
           className="database-table -fit-to-page"
-          data={parsedTableDocuments}
+          data={database.data}
           options={{
             columns: columnHeaders.filter((header) =>
               database.columns.includes(header.accessor)
