@@ -60,10 +60,6 @@ const HELPERS_DOC = {
     return 0;
   },
 
-  getGroupedByType(data) {
-    return groupBy(data, 'type');
-  },
-
   getGroupedByCategory(data) {
     const lookup = sortBy(uniqBy(data, 'category'), 'categoryPosition').map(item => item.category);
     const childObj = groupBy(data, 'category');

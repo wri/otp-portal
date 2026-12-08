@@ -84,5 +84,28 @@ export default [
       // are on. The remaining known exceptions are disabled inline, with a reason.
     },
   },
+  {
+    // API spellings (kebab keys) belong in services/ parsers and thunk transforms; the rest of
+    // the app reads the parsed camelCase fields. Writing kebab keys (request bodies) is fine, and
+    // so is reading headers or layersSettings, whose keys are header names and map layer ids.
+    files: ['components/**', 'pages/**', 'hooks/**', 'utils/**', 'constants/**', 'selectors/**'],
+    ignores: ['**/__tests__/**'],
+    rules: {
+      'no-restricted-syntax': ['error',
+        {
+          selector: "MemberExpression[computed=true][property.value=/^[a-z0-9]+(-[a-z0-9]+)+$/]:not(AssignmentExpression > MemberExpression.left):not([object.name=/^(headers|layersSettings)$/]):not([object.property.name=/^(headers|layersSettings)$/])",
+          message: 'Kebab-case key read outside a parser: parse it in services/ and read the camelCase field.',
+        },
+        {
+          selector: "MemberExpression[computed=true][property.type='TemplateLiteral'][property.quasis.0.value.raw=/^[a-z0-9]+-/]:not(AssignmentExpression > MemberExpression.left)",
+          message: 'Kebab-case key read outside a parser: parse it in services/ and read the camelCase field.',
+        },
+        {
+          selector: "ObjectPattern > Property[key.value=/^[a-z0-9]+(-[a-z0-9]+)+$/]",
+          message: 'Kebab-case key destructured outside a parser: parse it in services/ and read the camelCase field.',
+        },
+      ],
+    },
+  },
   prettierConfig,
 ];

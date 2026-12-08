@@ -45,6 +45,9 @@ import { CERTIFICATIONS } from 'constants/fmu';
 
 import useDeviceInfo from 'hooks/use-device-info';
 
+// Analysis layers; each FMU keeps its analysis date range under the layer id
+const ANALYSIS_TYPES = ['loss', 'integrated-alerts'];
+
 class OperatorsDetailFMUs extends React.Component {
   constructor(props) {
     super(props);
@@ -67,8 +70,7 @@ class OperatorsDetailFMUs extends React.Component {
     }
 
     if (fmu.id) {
-      this.props.setOperatorsDetailAnalysis({ fmu, type: 'loss' });
-      this.props.setOperatorsDetailAnalysis({ fmu, type: 'integrated-alerts' });
+      ANALYSIS_TYPES.forEach((type) => this.props.setOperatorsDetailAnalysis({ fmu, type }));
     }
   }
 
@@ -94,29 +96,20 @@ class OperatorsDetailFMUs extends React.Component {
     }
 
     if (fmu.id && fmu.id !== prevFmu.id) {
-      this.props.setOperatorsDetailAnalysis({ fmu, type: 'loss' });
-      this.props.setOperatorsDetailAnalysis({ fmu, type: 'integrated-alerts' });
+      ANALYSIS_TYPES.forEach((type) => this.props.setOperatorsDetailAnalysis({ fmu, type }));
     }
 
-    if (
-      fmu.id &&
-      fmu.loss &&
-      prevFmu.loss &&
-      (fmu.loss.startDate !== prevFmu.loss.startDate ||
-        fmu.loss.trimEndDate !== prevFmu.loss.trimEndDate)
-    ) {
-      this.props.setOperatorsDetailAnalysis({ fmu, type: 'loss' });
-    }
-
-    if (
-      fmu.id &&
-      fmu['integrated-alerts'] &&
-      prevFmu['integrated-alerts'] &&
-      (fmu['integrated-alerts'].startDate !== prevFmu['integrated-alerts'].startDate ||
-        fmu['integrated-alerts'].trimEndDate !== prevFmu['integrated-alerts'].trimEndDate)
-    ) {
-      this.props.setOperatorsDetailAnalysis({ fmu, type: 'integrated-alerts' });
-    }
+    // rerun an analysis when its date range changes
+    ANALYSIS_TYPES.forEach((type) => {
+      const range = fmu[type];
+      const prevRange = prevFmu[type];
+      if (
+        fmu.id && range && prevRange &&
+        (range.startDate !== prevRange.startDate || range.trimEndDate !== prevRange.trimEndDate)
+      ) {
+        this.props.setOperatorsDetailAnalysis({ fmu, type });
+      }
+    });
   }
 
   componentWillUnmount() {

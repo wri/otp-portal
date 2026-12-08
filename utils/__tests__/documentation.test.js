@@ -44,8 +44,7 @@ describe('HELPERS_DOC grouping', () => {
   ];
   const ids = (group) => Object.fromEntries(Object.entries(group).map(([k, v]) => [k, v.map((d) => d.id)]));
 
-  it('groups by type and status', () => {
-    expect(ids(HELPERS_DOC.getGroupedByType(docs))).toEqual({ operator: [1, 4], fmu: [2, 3] });
+  it('groups by status', () => {
     expect(ids(HELPERS_DOC.getGroupedByStatus(docs))).toEqual({ doc_valid: [1, 2], doc_expired: [3], doc_not_provided: [4] });
   });
 
