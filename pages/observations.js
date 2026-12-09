@@ -11,11 +11,7 @@ import getBBox from '@turf/bbox';
 import modal from 'services/modal';
 import useDeepCompareEffect from 'hooks/use-deep-compare-effect';
 
-import {
-  getObservationsLayers,
-  getObservationsInteractiveLayersIds,
-  OBSERVATIONS_LEAVES_LAYER_ID,
-} from 'selectors/observations/parsed-map-observations';
+import useObservationsMap, { OBSERVATIONS_LEAVES_LAYER_ID } from 'hooks/use-observations-map';
 import useObservationsLegend from 'hooks/use-observations-legend';
 
 import Layout from 'components/layout/layout';
@@ -66,8 +62,7 @@ const ObservationsPage = (props) => {
     () => narrowFilterOptions(filters, filterOptions, FILTER_RULES),
     [filters, filterOptions]
   );
-  const observationsLayers = useSelector(getObservationsLayers);
-  const interactiveLayerIds = useSelector(getObservationsInteractiveLayersIds);
+  const { layers: observationsLayers, interactiveLayerIds } = useObservationsMap();
   const observationsLegend = useObservationsLegend();
   const [tab, setTab] = useState('observations-list');
   const [popup, setPopup] = useState(null);

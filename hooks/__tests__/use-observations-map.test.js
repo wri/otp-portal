@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { getObservationsInteractiveLayersIds, getObservationsLayers } from '../observations/parsed-map-observations';
+import { buildClusterLayers, buildFmusLayer, buildObservationsLayer, getInteractiveLayerIds } from '../use-observations-map';
 import { parseObservation } from 'services/observations';
 
 describe('observation features', () => {
@@ -13,10 +13,7 @@ describe('observation features', () => {
     observers: [{ name: 'FODER' }, { name: 'CAGDF' }]
   });
   const unlocated = parseObservation({ id: '2' });
-  const features = () => {
-    const state = { observations: { data: [located, unlocated], cluster: {}, map: { zoom: 5 } } };
-    return getObservationsLayers(state).find((l) => l.id === 'observations').source.data.features;
-  };
+  const features = () => buildObservationsLayer([located, unlocated]).source.data.features;
 
   it('places observations with their own coordinates and leaves the others off the map', () => {
     expect(features().map((f) => f.geometry.coordinates)).toEqual([[11.2, 3.5]]);
@@ -33,10 +30,13 @@ describe('observation features', () => {
 });
 
 describe('observations interactive layer ids', () => {
-  const state = (cluster) => ({ observations: { data: [], cluster, map: { zoom: 5 } } });
+  // the layers the hook assembles for an empty map at zoom 5
+  const idsFor = (cluster) => getInteractiveLayerIds([
+    ...buildClusterLayers(cluster, 5), buildFmusLayer(5), buildObservationsLayer([])
+  ]);
 
   it('derives the ids the map needs for clicking', () => {
-    expect(getObservationsInteractiveLayersIds(state({})).sort()).toEqual([
+    expect(idsFor({}).sort()).toEqual([
       'observations-circle-0',
       'observations-circle-2',
       'observations-symbol-1'
@@ -44,15 +44,15 @@ describe('observations interactive layer ids', () => {
   });
 
   it('includes the spider leaves only while a cluster is open', () => {
-    const open = state({ id: 7, coordinates: [10, 10], features: [{ properties: { level: 1 } }] });
+    const open = { id: 7, coordinates: [10, 10], features: [{ properties: { level: 1 } }] };
 
-    expect(getObservationsInteractiveLayersIds(open)).toContain('observations-leaves');
-    expect(getObservationsInteractiveLayersIds(state({}))).not.toContain('observations-leaves');
+    expect(idsFor(open)).toContain('observations-leaves');
+    expect(idsFor({})).not.toContain('observations-leaves');
   });
 
   it('leaves the fmus layer and the spider legs non-interactive', () => {
-    const open = state({ id: 7, coordinates: [10, 10], features: [{ properties: { level: 1 } }] });
-    const ids = getObservationsInteractiveLayersIds(open);
+    const open = { id: 7, coordinates: [10, 10], features: [{ properties: { level: 1 } }] };
+    const ids = idsFor(open);
 
     expect(ids.some((id) => id.startsWith('fmus'))).toBe(false);
     expect(ids.some((id) => id.startsWith('observations-legs'))).toBe(false);
