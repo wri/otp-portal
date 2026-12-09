@@ -1,7 +1,7 @@
 // Constants
-import { PALETTE_COLOR_1, LEGEND_SEVERITY } from 'constants/charts';
+import { PALETTE_COLOR_1 } from 'constants/charts';
 import { LAYERS } from 'constants/layers';
-import { isEmpty, sortBy } from 'utils/general';
+import { isEmpty } from 'utils/general';
 import { createSelector } from '@reduxjs/toolkit';
 import { spiderifyCluster, getStyleLayerId } from 'components/map/layer-manager/utils';
 
@@ -14,8 +14,6 @@ export const OBSERVATIONS_LEAVES_LAYER_ID = 'observations-leaves';
 // Layers whose style layers respond to clicks. The FMU layer and the spider legs are drawn but
 // not interactive.
 const INTERACTIVE_LAYERS = ['observations', OBSERVATIONS_LEAVES_LAYER_ID];
-
-const intl = (state, props) => props && props.intl;
 
 // Get the datasets and filters from state
 const observations = state => state.observations.data;
@@ -244,67 +242,8 @@ const getObservationsInteractiveLayersIds = createSelector(
 );
 
 
-const getObservationsLegend = createSelector(
-  observations, intl,
-  (_observations, _intl) => {
-
-    if (!_intl) return [];
-
-    const FMUS_LAYER = (LAYERS.find(l => l.id === 'fmus'));
-    const { legendConfig } = FMUS_LAYER;
-
-    return [
-      {
-        id: 'fmus',
-        dataset: 'fmus',
-        name: _intl.formatMessage({ id: 'fmus' }),
-        layers: [
-          {
-            opacity: 1,
-            active: true,
-            name: _intl.formatMessage({ id: 'fmus' }),
-            legendConfig: {
-              ...legendConfig,
-              ...(legendConfig.items && {
-                items: sortBy(legendConfig.items.map(i => ({
-                  ...i,
-                  ...(i.name && { name: _intl.formatMessage({ id: i.name || '-' }) }),
-                  ...(i.items && {
-                    items: i.items.map(ii => ({
-                      ...ii,
-                      ...(ii.name && { name: _intl.formatMessage({ id: ii.name || '-' }) })
-                    }))
-                  })
-                })), 'name')
-              })
-            }
-          }
-        ]
-      },
-      {
-        id: 'severity',
-        dataset: 'severity',
-        name: _intl.formatMessage({ id: 'severity' }),
-        layers: [
-          {
-            opacity: 1,
-            active: true,
-            name: _intl.formatMessage({ id: 'severity' }),
-            legendConfig: {
-              type: 'basic',
-              items: LEGEND_SEVERITY.list.map(l => ({
-                name: _intl.formatMessage({ id: l.label }),
-                color: l.fill
-              }))
-            }
-          }
-        ]
-      }
-    ];
-  }
-);
 
 
 
 
-export { getObservationsLayers, getObservationsInteractiveLayersIds, getObservationsLegend };
+export { getObservationsLayers, getObservationsInteractiveLayersIds };

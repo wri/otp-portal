@@ -16,13 +16,7 @@ import {
   setOperatorsDetailFmuBounds,
   setOperatorsDetailAnalysis
 } from 'modules/operators-detail-fmus';
-import {
-  getActiveLayers,
-  getActiveInteractiveLayersIds,
-  getLegendLayers,
-  getFMUs,
-  getFMU
-} from 'selectors/operators-detail/fmus';
+import useOperatorFmus, { ANALYSIS_TYPES } from 'hooks/use-operator-fmus';
 
 // Intl
 import { useIntl } from 'react-intl';
@@ -44,9 +38,6 @@ import Popup from 'components/map/popup';
 import { CERTIFICATIONS } from 'constants/fmu';
 
 import useDeviceInfo from 'hooks/use-device-info';
-
-// Analysis layers; each FMU keeps its analysis date range under the layer id
-const ANALYSIS_TYPES = ['loss', 'integrated-alerts'];
 
 class OperatorsDetailFMUs extends React.Component {
   constructor(props) {
@@ -385,16 +376,10 @@ const OperatorsDetailFMUsContainer = memo(function OperatorsDetailFMUsContainer(
   const intl = useIntl();
   const deviceInfo = useDeviceInfo();
   const dispatch = useDispatch();
-  // the selectors read intl and the URL's fmuId from their props argument
-  const selectorProps = { intl, fmuId: props.fmuId };
 
   const operatorsDetail = useSelector((state) => state.operatorsDetail);
   const operatorsDetailFmus = useSelector((state) => state.operatorsDetailFmus);
-  const fmus = useSelector((state) => getFMUs(state, selectorProps));
-  const fmu = useSelector((state) => getFMU(state, selectorProps));
-  const activeLayers = useSelector((state) => getActiveLayers(state, selectorProps));
-  const activeInteractiveLayersIds = useSelector((state) => getActiveInteractiveLayersIds(state, selectorProps));
-  const legendLayers = useSelector((state) => getLegendLayers(state, selectorProps));
+  const { fmus, fmu, activeLayers, activeInteractiveLayersIds, legendLayers } = useOperatorFmus(props.fmuId);
 
   const actions = useMemo(() => ({
     getIntegratedAlertsMetadata: () => dispatch(getIntegratedAlertsMetadata()),

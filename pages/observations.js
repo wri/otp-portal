@@ -15,9 +15,9 @@ import { getParsedChartObservations } from 'selectors/observations/parsed-chart-
 import {
   getObservationsLayers,
   getObservationsInteractiveLayersIds,
-  getObservationsLegend,
   OBSERVATIONS_LEAVES_LAYER_ID,
 } from 'selectors/observations/parsed-map-observations';
+import useObservationsLegend from 'hooks/use-observations-legend';
 import { getParsedFilters } from 'selectors/observations/parsed-filters';
 
 import Layout from 'components/layout/layout';
@@ -65,7 +65,7 @@ const ObservationsPage = (props) => {
   const parsedChartObservations = useSelector(getParsedChartObservations);
   const observationsLayers = useSelector(getObservationsLayers);
   const interactiveLayerIds = useSelector(getObservationsInteractiveLayersIds);
-  const observationsLegend = useSelector((state) => getObservationsLegend(state, { intl }));
+  const observationsLegend = useObservationsLegend();
   const [tab, setTab] = useState('observations-list');
   const [popup, setPopup] = useState(null);
   const [bounds, setBounds] = useState(null);

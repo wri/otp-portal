@@ -16,7 +16,8 @@ import {
   getOperatorsUrl,
   getIntegratedAlertsMetadata
 } from 'modules/operators-ranking';
-import { getActiveLayers, getActiveInteractiveLayers, getActiveInteractiveLayersIds, getLegendLayers, getPopup, getTable, getActiveCountries } from 'selectors/operators-ranking';
+import { getActiveLayers, getActiveInteractiveLayers, getActiveInteractiveLayersIds, getPopup, getTable, getActiveCountries } from 'selectors/operators-ranking';
+import useLegendLayers from 'hooks/use-legend-layers';
 
 import modal from 'services/modal';
 
@@ -47,7 +48,7 @@ function OperatorsPage({ language }) {
   const activeLayers = useSelector(getActiveLayers);
   const activeInteractiveLayers = useSelector(getActiveInteractiveLayers);
   const activeInteractiveLayersIds = useSelector(getActiveInteractiveLayersIds);
-  const legendLayers = useSelector((state) => getLegendLayers(state, { intl }));
+  const legendLayers = useLegendLayers(operatorsRanking.layersSettings, operatorsRanking.layersActive);
   const popup = useSelector(getPopup);
 
   // the location also goes into the URL, so a shared link opens the same view

@@ -9,7 +9,6 @@ export function parseFmu(fmu) {
     name: fmu.name,
     forestType: fmu['forest-type'],
     geojson: fmu.geojson,
-    bounds: fmu.bounds,
     certifications: Object.keys(fmu)
       .filter((key) => key.startsWith(CERTIFICATION_PREFIX) && fmu[key])
       .map((key) => key.slice(CERTIFICATION_PREFIX.length)),

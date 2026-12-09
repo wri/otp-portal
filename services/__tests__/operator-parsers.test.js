@@ -19,7 +19,6 @@ describe('parseFmu', () => {
       name: 'Nkola',
       forestType: 'fmu',
       geojson: undefined,
-      bounds: undefined,
       certifications: ['fsc', 'fsc-cw']
     });
   });
