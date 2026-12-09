@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { isEmpty } from 'utils/general';
 
 // Redux
@@ -12,7 +12,8 @@ import { useIntl } from 'react-intl';
 // Components
 import Layout from 'components/layout/layout';
 import StaticHeader from 'components/ui/static-header';
-import { FILTERS_REFS } from 'constants/documents-database';
+import { FILTERS_REFS, FILTER_RULES } from 'constants/documents-database';
+import { narrowFilterOptions } from 'utils/filter-options';
 import Filters from 'components/ui/database-filters';
 import DatabaseTable from 'components/database/table';
 import StaticTabs from 'components/ui/static-tabs';
@@ -21,7 +22,6 @@ import useDeepCompareEffect from 'hooks/use-deep-compare-effect';
 import usePrevious from 'hooks/use-previous';
 
 // Selectors
-import { getParsedFilters } from 'selectors/database/filters';
 
 // Modules
 import {
@@ -36,7 +36,12 @@ const DocumentsDatabasePage = (props) => {
   const intl = useIntl();
   const dispatch = useDispatch();
   const database = useSelector((state) => state.database);
-  const parsedFilters = useSelector(getParsedFilters);
+  const { data: filters, options: filterOptions } = database.filters;
+  // only the options the other active filters still allow
+  const narrowedOptions = useMemo(
+    () => narrowFilterOptions(filters, filterOptions, FILTER_RULES),
+    [filters, filterOptions]
+  );
   const [tab, setTab] = useState(router.query.subtab || 'documentation-list');
   const { page } = database;
   const previousPage = usePrevious(page);
@@ -49,7 +54,7 @@ const DocumentsDatabasePage = (props) => {
 
   useDeepCompareEffect(() => {
     dispatch(getDocumentsDatabase({ reload: page === previousPage })); // reloading if changing filters, page is the same
-  }, [parsedFilters.data, page]);
+  }, [filters, page]);
 
   useEffect(() => {
     dispatch(getDocumentsDatabaseUrl(router));
@@ -71,8 +76,8 @@ const DocumentsDatabasePage = (props) => {
         background="/static/images/static-header/bg-observations.jpg"
       />
       <Filters
-        options={parsedFilters.options}
-        filters={parsedFilters.data}
+        options={narrowedOptions}
+        filters={filters}
         setFilters={(filter) => dispatch(setFilters(filter))}
         loading={database.filters.loading}
         filtersRefs={FILTERS_REFS}

@@ -1,4 +1,4 @@
-import React, { Fragment, useState, useEffect, useRef } from 'react';
+import React, { Fragment, useState, useEffect, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { sortBy } from 'utils/general';
 import { useDispatch, useSelector } from 'react-redux';
@@ -11,14 +11,12 @@ import getBBox from '@turf/bbox';
 import modal from 'services/modal';
 import useDeepCompareEffect from 'hooks/use-deep-compare-effect';
 
-import { getParsedChartObservations } from 'selectors/observations/parsed-chart-observations';
 import {
   getObservationsLayers,
   getObservationsInteractiveLayersIds,
   OBSERVATIONS_LEAVES_LAYER_ID,
 } from 'selectors/observations/parsed-map-observations';
 import useObservationsLegend from 'hooks/use-observations-legend';
-import { getParsedFilters } from 'selectors/observations/parsed-filters';
 
 import Layout from 'components/layout/layout';
 import Overview from 'components/observations/overview';
@@ -41,7 +39,8 @@ import {
   setObservationsMapCluster
 } from 'modules/observations';
 
-import { FILTERS_REFS } from 'constants/observations';
+import { FILTERS_REFS, FILTER_RULES } from 'constants/observations';
+import { narrowFilterOptions } from 'utils/filter-options';
 import {
   tableCheckboxes,
   getColumnHeaders,
@@ -61,8 +60,12 @@ const ObservationsPage = (props) => {
   const intl = useIntl();
   const dispatch = useDispatch();
   const observations = useSelector((state) => state.observations);
-  const parsedFilters = useSelector(getParsedFilters);
-  const parsedChartObservations = useSelector(getParsedChartObservations);
+  const { data: filters, options: filterOptions } = observations.filters;
+  // only the options the other active filters still allow
+  const narrowedOptions = useMemo(
+    () => narrowFilterOptions(filters, filterOptions, FILTER_RULES),
+    [filters, filterOptions]
+  );
   const observationsLayers = useSelector(getObservationsLayers);
   const interactiveLayerIds = useSelector(getObservationsInteractiveLayersIds);
   const observationsLegend = useObservationsLegend();
@@ -80,7 +83,7 @@ const ObservationsPage = (props) => {
     dispatch(getObservations());
     dispatch(setObservationsMapCluster({}));
     setPopup(null);
-  }, [parsedFilters.data]);
+  }, [filters]);
 
   useEffect(() => {
     dispatch(getObservationsUrl(router));
@@ -250,8 +253,8 @@ const ObservationsPage = (props) => {
           <div className="row l-row">
             <div className="columns small-12 medium-4">
               <Filters
-                options={parsedFilters.options}
-                filters={parsedFilters.data}
+                options={narrowedOptions}
+                filters={filters}
                 setFilters={(filter) => dispatch(setFilters(filter))}
                 loading={observations.filters.loading}
                 filtersRefs={FILTERS_REFS}
@@ -261,7 +264,7 @@ const ObservationsPage = (props) => {
             <div className="columns small-12 medium-6 medium-offset-1">
               {/* Overview by category graphs */}
               <Overview
-                parsedObservations={parsedChartObservations}
+                parsedObservations={observations.data}
                 loading={observations.loading}
                 onShowObservations={onShowObservations}
                 onShowMap={onShowMap}

@@ -4,12 +4,11 @@ import { getTodayDate } from 'utils/documentation';
 
 // Get the datasets and filters from state
 const operatorDocumentation = (state) => state.operatorsDetail.documentation;
-export const getFMUs = (state) => state.operatorsDetail.data.fmus;
 export const getOperatorDocumentationFMU = (state) => state.operatorsDetail.fmu;
 export const getOperatorDocumentationDate = (state) =>
   state.operatorsDetail.date || getTodayDate();
 
-// Create a function to compare the current active datatasets and the current datasetsIds
+// The operator's documents, narrowed to the FMU picked in the filter
 const getParsedDocumentation = createSelector(
   [operatorDocumentation, getOperatorDocumentationFMU],
   (documentation, fmu) => {
@@ -19,8 +18,6 @@ const getParsedDocumentation = createSelector(
     return documentation.data.filter((doc) => doc.fmu && doc.fmu.id === fmu.id);
   }
 );
-
-const getContractSignatureDocumentation = (state) => state.operatorsDetail.publicationAuthorization || {};
 
 const getHistoricFMUs = createSelector(
   [operatorDocumentation],
@@ -35,4 +32,4 @@ const getHistoricFMUs = createSelector(
   }
 );
 
-export { getParsedDocumentation, getContractSignatureDocumentation, getHistoricFMUs };
+export { getParsedDocumentation, getHistoricFMUs };

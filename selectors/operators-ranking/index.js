@@ -35,7 +35,7 @@ export const getActiveCountries = createSelector(countryOptions, countryActive, 
   }).filter(x => !!x);
 });
 
-// Create a function to compare the current active datatasets and the current datasetsIds
+// The ranking map's active layers, with their settings and the selected countries
 export const getActiveLayers = createSelector(
   layersActive, layers, layersSettings, interactions, getActiveCountries,
   (_layersActive, _layers, _layersSettings, _interactions, cIsoCodes) => {

@@ -12,7 +12,7 @@ import modal from 'services/modal';
 import { groupBy } from 'utils/general';
 import { getNotifications, dismissAll } from 'modules/notifications';
 import useUser from 'hooks/use-user';
-import { getOperatorSlug } from 'selectors/operators';
+import useOperatorSlug from 'hooks/use-operator-slug';
 
 function isBeforeToday(date) {
   const today = new Date();
@@ -25,7 +25,7 @@ const Notifications = ({ render = false }) => {
   const dispatch = useDispatch();
   const notifications = useSelector((state) => state.notifications);
   const user = useUser();
-  const operatorSlug = useSelector((state) => getOperatorSlug(state, user.operatorIds?.[0]));
+  const operatorSlug = useOperatorSlug(user.operatorIds?.[0]);
   const handleDismiss = () => {
     dispatch(dismissAll());
     modal.toggleModal(false);
