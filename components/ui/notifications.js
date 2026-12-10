@@ -3,16 +3,14 @@ import PropTypes from 'prop-types';
 import { sortBy, uniqBy } from 'utils/general';
 import Link from 'next/link';
 
-// Redux
-import { useDispatch, useSelector } from 'react-redux';
 import { useIntl } from 'react-intl';
 
 import Spinner from 'components/ui/spinner';
 import modal from 'services/modal';
 import { groupBy } from 'utils/general';
-import { getNotifications, dismissAll } from 'modules/notifications';
 import useUser from 'hooks/use-user';
 import useOperatorSlug from 'hooks/use-operator-slug';
+import useNotifications, { useDismissAllNotifications } from 'hooks/use-notifications';
 
 function isBeforeToday(date) {
   const today = new Date();
@@ -22,24 +20,19 @@ function isBeforeToday(date) {
 
 const Notifications = ({ render = false }) => {
   const intl = useIntl();
-  const dispatch = useDispatch();
-  const notifications = useSelector((state) => state.notifications);
   const user = useUser();
+  // the modal's copy (render) shows the list the header instance loaded
+  const notifications = useNotifications(user.isLoggedIn && !render);
+  const dismissAll = useDismissAllNotifications();
   const operatorSlug = useOperatorSlug(user.operatorIds?.[0]);
   const handleDismiss = () => {
-    dispatch(dismissAll());
+    dismissAll();
     modal.toggleModal(false);
   };
 
   const closeModal = () => {
     modal.toggleModal(false);
   };
-
-  useEffect(() => {
-    if (user.isLoggedIn && !render) {
-      dispatch(getNotifications());
-    }
-  }, [user.isLoggedIn, render, dispatch]);
 
   useEffect(() => {
     if (!render

@@ -1,9 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import PropTypes from 'prop-types';
 
-// Redux
-import { useSelector } from 'react-redux';
-
 // Next
 import Router from 'next/router';
 
@@ -21,12 +18,14 @@ import { SEARCH_OPTIONS } from 'constants/general';
 
 // Utils
 import { mergeExactMatches } from 'utils/search';
+import useOperators from 'hooks/use-operators';
 
 const NO_LIST = [];
 
 const Search = ({ theme = '', options = SEARCH_OPTIONS }) => {
-  const list = useSelector((state) => state.operators.data) || NO_LIST;
-  const loading = useSelector((state) => state.operators.loading);
+  const operators = useOperators();
+  const list = operators.data || NO_LIST;
+  const { loading } = operators;
   const intl = useIntl();
   const [results, setResults] = useState([]);
   const [value, setValue] = useState('');

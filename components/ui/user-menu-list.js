@@ -1,6 +1,6 @@
 import React from 'react';
 import { useIntl } from 'react-intl';
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import Link from 'next/link';
 import { uniqBy } from 'utils/general';
 
@@ -8,12 +8,14 @@ import Notifications from 'components/ui/notifications';
 import { logout } from 'modules/user';
 import modal from 'services/modal';
 import useUser from 'hooks/use-user';
+import useOperators from 'hooks/use-operators';
+import useNotifications from 'hooks/use-notifications';
 
 const UserMenuList = ({ className, listItemClassName }) => {
   const intl = useIntl();
   const dispatch = useDispatch();
-  const operators = useSelector((state) => state.operators.data);
-  const notifications = useSelector((state) => state.notifications.data);
+  const { data: operators } = useOperators();
+  const { data: notifications } = useNotifications();
   const user = useUser();
   const handleNotificationsClick = () => {
     modal.toggleModal(true, {

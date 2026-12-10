@@ -5,7 +5,9 @@ import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
 
 // Redux
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import useCountries from 'hooks/use-countries';
+import useOperators from 'hooks/use-operators';
 import { saveUser } from 'modules/user';
 
 // Next components
@@ -28,8 +30,8 @@ import { LOCALES } from 'constants/locales';
 
 const UserNewForm = (props) => {
   const dispatch = useDispatch();
-  const countries = useSelector((state) => state.countries);
-  const operators = useSelector((state) => state.operators);
+  const countries = useCountries();
+  const operators = useOperators();
   const intl = useIntl();
 
   const handleSubmit = ({ form }) => {
