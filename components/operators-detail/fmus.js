@@ -16,7 +16,7 @@ import {
   setOperatorsDetailFmuBounds,
   setOperatorsDetailAnalysis
 } from 'modules/operators-detail-fmus';
-import useOperatorFmus, { ANALYSIS_TYPES } from 'hooks/use-operator-fmus';
+import useOperatorFmus, { ANALYSIS_TYPES } from 'hooks/operators-detail/use-operator-fmus';
 
 // Intl
 import { useIntl } from 'react-intl';

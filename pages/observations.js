@@ -11,8 +11,8 @@ import getBBox from '@turf/bbox';
 import modal from 'services/modal';
 import useDeepCompareEffect from 'hooks/use-deep-compare-effect';
 
-import useObservationsMap, { OBSERVATIONS_LEAVES_LAYER_ID } from 'hooks/use-observations-map';
-import useObservationsLegend from 'hooks/use-observations-legend';
+import useObservationsMap, { OBSERVATIONS_LEAVES_LAYER_ID } from 'hooks/observations/use-observations-map';
+import useObservationsLegend from 'hooks/observations/use-observations-legend';
 
 import Layout from 'components/layout/layout';
 import Overview from 'components/observations/overview';
