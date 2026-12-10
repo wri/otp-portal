@@ -2,7 +2,8 @@ import React, { useEffect, useCallback } from 'react';
 import { useRouter } from 'next/router';
 
 // Redux
-import { useDispatch, useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import useOperator from 'hooks/operators-detail/use-operator';
 
 // Components
 import Layout, { getInitialProps } from 'components/operators-detail/layout';
@@ -10,20 +11,17 @@ import Layout, { getInitialProps } from 'components/operators-detail/layout';
 // Operator Details Tabs
 import OperatorsDetailFMUs from 'components/operators-detail/fmus';
 
-// Selectors
-
 import { getOperatorBySlug } from 'modules/operators-detail';
 
 const OperatorsDetailFMUsPage = () => {
   const router = useRouter();
   const dispatch = useDispatch();
-  const operatorsDetail = useSelector((state) => state.operatorsDetail);
-  const operatorObservations = useSelector((state) => state.operatorsDetail.observations.data);
+  const operator = useOperator();
   // Client routing between two operators' fmus pages keeps this page mounted, and
   // getInitialProps loads the new operator without fmus - so re-run on change.
   // Use the store's slug: it updates before router.query, which would still name
   // the previous operator and make this refetch (and restore) the old one.
-  const { slug, loadedFMUS } = operatorsDetail.data;
+  const { slug, loadedFMUS } = operator;
   useEffect(() => {
     if (slug && !loadedFMUS) {
       dispatch(getOperatorBySlug({ slug, loadFmus: true }));
@@ -43,9 +41,8 @@ const OperatorsDetailFMUsPage = () => {
   }, [router]);
 
   return (
-    <Layout operatorObservations={operatorObservations}>
+    <Layout>
       <OperatorsDetailFMUs
-        operatorsDetail={operatorsDetail}
         fmuId={router.query.fmuId}
         onFmuChange={onFmuChange}
       />

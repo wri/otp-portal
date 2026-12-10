@@ -1,26 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import PropTypes from 'prop-types';
-import dayjs from 'dayjs';
-import { useRouter } from 'next/router';
-import { useDispatch, useSelector } from 'react-redux';
+import React, { useState } from 'react';
 
 // Intl
 import { useIntl } from 'react-intl';
 
 // Utils
-import { HELPERS_DOC, getTodayDate } from 'utils/documentation';
-import { setUrlParam } from 'utils/url';
+import { HELPERS_DOC } from 'utils/documentation';
 
 import useUser from 'hooks/use-user';
-
-import {
-  setOperatorDocumentationDate,
-  setOperatorDocumentationFMU,
-} from 'modules/operators-detail';
-
-import {
-  getHistoricFMUs,
-} from 'selectors/operators-detail/documentation';
+import useOperator from 'hooks/operators-detail/use-operator';
+import useOperatorDocumentation from 'hooks/operators-detail/use-operator-documentation';
+import useDocumentationFilters from 'hooks/operators-detail/use-documentation-filters';
 
 // Components
 import DocumentsPublicationAuthorization from '~/components/operators-detail/documentation/documents-publication-authorization';
@@ -31,52 +20,32 @@ import DocumentStatusBar from 'components/operators-detail/documentation/documen
 import DocumentsFilter from 'components/operators-detail/documentation/documents-filter';
 import DocumentsHeaderFilter from 'components/operators-detail/documentation/documents-header-filter';
 
-function OperatorsDetailDocumentation({
-  operatorDocumentation,
-  operatorsDetail
-}) {
-  const dispatch = useDispatch();
-  const fmus = useSelector(getHistoricFMUs);
+function OperatorsDetailDocumentation() {
   const intl = useIntl();
   const user = useUser();
-  const operator = operatorsDetail.data;
+  const operator = useOperator();
+  const { documents, timeline } = useOperatorDocumentation();
+  const { setDate, setFmuId } = useDocumentationFilters();
   const contractSigned = operator?.approved;
-  const timeline = operatorsDetail.timeline.data;
   const canShowTimeline = contractSigned || user.canManageOperator(operator.id);
-  const docsGroupedByCategory = HELPERS_DOC.getGroupedByCategory(
-    operatorDocumentation
-  );
+  const docsGroupedByCategory = HELPERS_DOC.getGroupedByCategory(documents);
   // Maximum amount of documents in a category, other bars will be proportional to it
   const maxDocs = Object.values(docsGroupedByCategory)
     .map((categoryDocs) => categoryDocs.length)
     .sort((a, b) => a - b)
     .reverse()[0];
 
-  const filteredData = (operatorDocumentation || []).filter((d) => d.status !== 'doc_not_required');
+  const filteredData = documents.filter((d) => d.status !== 'doc_not_required');
   const groupedByStatusChart = HELPERS_DOC.getGroupedByStatusChart(filteredData);
   const validDocs = groupedByStatusChart.find((status) => status.id === 'doc_valid');
   const [searchText, setSearchText] = useState('');
-
-  const router = useRouter();
-  useEffect(() => {
-    dispatch(setOperatorDocumentationFMU(fmus.find(f => f.id === router.query.fmuId)));
-  }, [router.query.fmuId, fmus])
-  useEffect(() => {
-    dispatch(setOperatorDocumentationDate(router.query.date || getTodayDate()));
-  }, [router.query.date])
-  const onFmuChange = (fmuId) => {
-    setUrlParam('fmuId', fmuId);
-  };
-  const onDateChange = (date) => {
-    setUrlParam('date', dayjs(date).format('YYYY-MM-DD'));
-  };
 
   return (
     <div>
       <div className="c-section">
         <div className="l-container">
-          <DocumentsFilter showDate showFMU onDateChange={onDateChange} onFmuChange={onFmuChange} />
-          <DocumentsHeaderFilter searchText={searchText} onSearchTextChange={setSearchText} onDateChange={onDateChange} onFmuChange={onFmuChange} />
+          <DocumentsFilter showDate showFMU onDateChange={setDate} onFmuChange={setFmuId} />
+          <DocumentsHeaderFilter searchText={searchText} onSearchTextChange={setSearchText} onDateChange={setDate} onFmuChange={setFmuId} />
 
           <DocumentsPublicationAuthorization id={operator.id} />
 
@@ -138,10 +107,5 @@ function OperatorsDetailDocumentation({
     </div >
   );
 }
-
-OperatorsDetailDocumentation.propTypes = {
-  operatorsDetail: PropTypes.object,
-  operatorDocumentation: PropTypes.array
-};
 
 export default OperatorsDetailDocumentation;

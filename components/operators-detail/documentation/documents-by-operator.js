@@ -12,7 +12,7 @@ import { reloadOperatorDocumentation } from 'modules/operators-detail';
 
 // Components
 import DocCard from 'components/ui/doc-card';
-import DocCardUpload from 'components/ui/doc-card-upload';
+import DocCardUpload from 'components/operators-detail/documentation/doc-card-upload';
 import DocumentStatusBar from 'components/operators-detail/documentation/documents-bars';
 import DocumentsByFMU from './documents-by-fmu';
 import ExpandableSection from 'components/ui/expandable-section';

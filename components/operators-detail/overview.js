@@ -1,6 +1,5 @@
 /* eslint-disable max-len */
 import React from 'react';
-import PropTypes from 'prop-types';
 import dynamic from 'next/dynamic';
 
 // Intl
@@ -9,10 +8,14 @@ import { useIntl } from 'react-intl';
 // Components
 import Gallery1 from 'components/operators-detail/overview/gallery-1';
 
+import useOperator from 'hooks/operators-detail/use-operator';
+import useOperatorObservations from 'hooks/operators-detail/use-operator-observations';
+
 const TotalObservationsByOperatorByCategory = dynamic(() => import('components/operators-detail/observations/by-category'), { ssr: false });
 
-function OperatorsDetailOverview(props) {
-  const { address, website, details } = props.operatorsDetail.data;
+function OperatorsDetailOverview() {
+  const { address, website, details } = useOperator();
+  const operatorObservations = useOperatorObservations();
   const showOverview = address || website || details;
   const intl = useIntl();
 
@@ -21,7 +24,7 @@ function OperatorsDetailOverview(props) {
       className="c-section"
     >
       <div className="l-container">
-        <Gallery1 {...props} />
+        <Gallery1 />
 
         {showOverview && (
           <article className="c-article">
@@ -64,7 +67,7 @@ function OperatorsDetailOverview(props) {
         )}
 
         {/* CHARTS */}
-        {props.operatorObservations.length > 0 && (
+        {operatorObservations.length > 0 && (
           <article className="c-article">
             <header>
               <h2 className="c-title">
@@ -73,7 +76,7 @@ function OperatorsDetailOverview(props) {
             </header>
 
             <div className="content">
-              <TotalObservationsByOperatorByCategory data={props.operatorObservations} />
+              <TotalObservationsByOperatorByCategory data={operatorObservations} />
             </div>
           </article>
         )}
@@ -81,11 +84,5 @@ function OperatorsDetailOverview(props) {
     </div>
   );
 }
-
-OperatorsDetailOverview.propTypes = {
-  operatorsDetail: PropTypes.object,
-  operatorObservations: PropTypes.array
-};
-
 
 export default OperatorsDetailOverview;

@@ -1,5 +1,4 @@
 import React from 'react';
-import PropTypes from 'prop-types';
 import { useRouter } from 'next/router';
 
 // Intl
@@ -12,14 +11,15 @@ import { HELPERS_DOC } from 'utils/documentation';
 // Components
 import Card from 'components/ui/card';
 
-function Gallery({
-  operatorsDetail,
-  operatorObservations,
-  operatorDocumentation
-}) {
+import useOperator from 'hooks/operators-detail/use-operator';
+import useOperatorObservations from 'hooks/operators-detail/use-operator-observations';
+
+function Gallery() {
+  const operator = useOperator();
+  const operatorObservations = useOperatorObservations();
   const observations = operatorObservations.length || 0;
   const visits = HELPERS_OBS.getMonitorVisits(operatorObservations) || 0;
-  const fmus = operatorsDetail.data?.fmus?.length || 0;
+  const fmus = operator.fmus?.length || 0;
   const router = useRouter();
   const intl = useIntl();
 
@@ -30,7 +30,7 @@ function Gallery({
       intl.formatMessage({
         id: 'operator-detail.overview.cardfmu.description',
         defaultMessage: '{fmus, plural, one {{fmus} is managed by {company_name}.} other {{fmus} are managed by {company_name}.}}'
-      }, { fmus, company_name: operatorsDetail.data.name || '' }),
+      }, { fmus, company_name: operator.name || '' }),
       intl.formatMessage({
         id: 'operator-detail.overview.cardfmu.description_2',
         defaultMessage: '{fmus, plural, one {The map of this FMU is available in the FMUs section} other {The map of these FMUs is available in the FMUs section.}}',
@@ -40,7 +40,7 @@ function Gallery({
     fmuDescription = intl.formatMessage({
       id: 'operator-detail.overview.cardfmu.none',
       defaultMessage: 'There are no FMUs managed by {company_name}.'
-    }, { company_name: operatorsDetail.data.name || '' });
+    }, { company_name: operator.name || '' });
   }
   let obsDescription;
   if (observations > 0) {
@@ -67,20 +67,14 @@ function Gallery({
         <div className="columns small-12 medium-4">
           <Card
             theme="-primary"
-            letter={
-              operatorDocumentation
-                ? `${HELPERS_DOC.getPercentage(operatorsDetail.data)}%`
-                : '-'
-            }
+            letter={`${HELPERS_DOC.getPercentage(operator)}%`}
             title={intl.formatMessage({
               id: 'operator-detail.overview.card1.title',
             })}
             description={intl.formatMessage(
               { id: 'operator-detail.overview.card1.description' },
               {
-                percentage: operatorDocumentation
-                  ? HELPERS_DOC.getPercentage(operatorsDetail.data)
-                  : '-',
+                percentage: HELPERS_DOC.getPercentage(operator),
               }
             )}
             link={{
@@ -114,7 +108,7 @@ function Gallery({
         <div className="columns small-12 medium-4">
           <Card
             theme="-primary"
-            letter={operatorsDetail.data.fmus ? operatorsDetail.data.fmus.length : '-'}
+            letter={operator.fmus ? operator.fmus.length : '-'}
             title={intl.formatMessage(
               {
                 id: 'operator-detail.overview.cardfmu.title',
@@ -136,16 +130,5 @@ function Gallery({
     </div>
   );
 }
-
-Gallery.propTypes = {
-  operatorsDetail: PropTypes.object.isRequired,
-  operatorObservations: PropTypes.array,
-  operatorDocumentation: PropTypes.array
-};
-
-Gallery.defaultProptypes = {
-  operatorObservations: [],
-  operatorDocumentation: [],
-};
 
 export default Gallery;

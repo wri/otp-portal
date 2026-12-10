@@ -1,5 +1,4 @@
 import React, { Fragment } from 'react';
-import PropTypes from 'prop-types';
 
 // Utils
 import { PALETTE_COLOR_1, PALETTE_COLOR_2 } from 'constants/charts';
@@ -19,6 +18,7 @@ import TotalObservationsByOperatorByCategorybyIllegality from 'components/operat
 
 import { setUrlParam } from 'utils/url';
 import { groupBy, transformValues } from 'utils/general';
+import useOperatorObservations from 'hooks/operators-detail/use-operator-observations';
 
 const severities = ['unknown', 'low', 'medium', 'high'];
 // Binds the last word to the count, so a wrapped label never leaves "- 8" on a line of its own
@@ -32,7 +32,7 @@ const donutLabel = (name, value) => {
   );
 };
 
-const OperatorsDetailObservations = (props) => {
+const OperatorsDetailObservations = () => {
   const intl = useIntl();
   const router = useRouter();
 
@@ -42,9 +42,8 @@ const OperatorsDetailObservations = (props) => {
     setUrlParam('display_all', checked ? null : true);
   };
 
-  const observationData = props.operatorObservations.filter(
-    (obs) => (displayAll || obs.hidden === false)
-  ).map(obs => ({
+  const observations = useOperatorObservations({ includeHidden: displayAll });
+  const observationData = observations.map(obs => ({
     ...obs,
     level: obs.level || 0
   }));
@@ -135,9 +134,5 @@ const OperatorsDetailObservations = (props) => {
     </div>
   );
 }
-
-OperatorsDetailObservations.propTypes = {
-  operatorObservations: PropTypes.array,
-};
 
 export default OperatorsDetailObservations;

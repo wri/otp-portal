@@ -8,7 +8,6 @@ import {
   fetchOperatorPublicationAuthorization,
   fetchOperatorTimeline
 } from 'services/operators';
-import { getTodayDate } from 'utils/documentation';
 import { addApiCases, createApiInitialState, createServiceThunk, createNestedApiInitialState } from 'utils/redux-helpers';
 import { registerReducer } from 'modules/registry';
 
@@ -26,13 +25,14 @@ export const getOperator = createServiceThunk(
   (id, { language }) => fetchOperator(id, { locale: language }).then((data) => ({ data }))
 );
 
+// Keeps the operator and date the documents are for, so callers can tell when to refetch
 export const getOperatorDocumentation = createServiceThunk(
   'operatorsDetail/getOperatorDocumentation',
-  (operatorId, { language, operatorsDetail }) => fetchOperatorDocumentation(
+  ({ operatorId, date }, { language }) => fetchOperatorDocumentation(
     operatorId,
-    operatorsDetail.date || getTodayDate(),
+    date,
     { locale: language, ...NO_CACHE }
-  ).then((data) => ({ data, operatorId }))
+  ).then((data) => ({ data, operatorId, date }))
 );
 
 export const getOperatorObservations = createServiceThunk(
@@ -57,18 +57,9 @@ const operatorsDetailSlice = createSlice({
   initialState: {
     ...createApiInitialState({}),
     ...createNestedApiInitialState(['observations', 'documentation', 'timeline']),
-    publicationAuthorization: null,
-    date: null,
-    fmu: null
+    publicationAuthorization: null
   },
-  reducers: {
-    setOperatorDocumentationDate: (state, action) => {
-      state.date = action.payload;
-    },
-    setOperatorDocumentationFMU: (state, action) => {
-      state.fmu = action.payload;
-    },
-  },
+  reducers: {},
   extraReducers: (builder) => {
     addApiCases(getOperator)(builder);
     addApiCases(getOperatorBySlug)(builder);
@@ -87,12 +78,11 @@ const operatorsDetailSlice = createSlice({
   },
 });
 
-export const { setOperatorDocumentationDate, setOperatorDocumentationFMU } = operatorsDetailSlice.actions;
-
-// After a document change: the operator's completeness, its documents and the timeline all move
-export const reloadOperatorDocumentation = (id, { publicationAuthorization = false } = {}) => (dispatch) => {
+// After a document change: the operator's completeness, its documents and the timeline all move.
+// The documents reload at the date they were shown for.
+export const reloadOperatorDocumentation = (id, { publicationAuthorization = false } = {}) => (dispatch, getState) => {
   dispatch(getOperator(id));
-  dispatch(getOperatorDocumentation(id));
+  dispatch(getOperatorDocumentation({ operatorId: id, date: getState().operatorsDetail.documentation.date }));
   dispatch(getOperatorTimeline(id));
   if (publicationAuthorization) dispatch(getOperatorPublicationAuthorization(id));
 };

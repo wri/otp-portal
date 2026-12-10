@@ -6,7 +6,7 @@ import { useIntl } from 'react-intl';
 
 // Components
 import DocCard from 'components/ui/doc-card';
-import DocCardUpload from 'components/ui/doc-card-upload';
+import DocCardUpload from 'components/operators-detail/documentation/doc-card-upload';
 import useUser from 'hooks/use-user';
 
 function DocumentsByFMU({ documents, id, onChange }) {

@@ -11,16 +11,13 @@ import { useIntl } from 'react-intl';
 
 // Redux
 import { useSelector } from 'react-redux';
-import { getHistoricFMUs } from 'selectors/operators-detail/documentation';
 import {
   getOperator,
   getOperatorBySlug,
   getOperatorDocumentation,
   getOperatorPublicationAuthorization,
   getOperatorTimeline,
-  getOperatorObservations,
-  setOperatorDocumentationDate,
-  setOperatorDocumentationFMU
+  getOperatorObservations
 } from 'modules/operators-detail';
 
 import Link from 'next/link';
@@ -78,16 +75,19 @@ export async function getInitialProps({ query, asPath, res, store, ...rest }) {
 
   if (operator && !isEmpty(operator)) {
     if (tab === 'documentation') {
-      // match the date the client computes on mount, otherwise the first paint
-      // shows another day's documents and is immediately refetched
-      store.dispatch(setOperatorDocumentationDate(query.date || getTodayDate()));
-    }
+      const { documentation } = operatorsDetail;
+      // the same default date as useDocumentationFilters, so the client doesn't refetch on mount
+      const date = query.date || getTodayDate();
+      const operatorChanged = documentation.operatorId !== operator.id;
 
-    if (operatorsDetail.documentation.operatorId !== operator.id && tab === 'documentation') {
-      requests.push(store.dispatch(getOperatorDocumentation(operator.id)));
-      requests.push(store.dispatch(getOperatorTimeline(operator.id)));
-      if (user.userId && (user.role === 'admin' || user.operatorIds && user.operatorIds.includes(+operator.id))) {
-        requests.push(store.dispatch(getOperatorPublicationAuthorization(operator.id)));
+      if (operatorChanged || documentation.date !== date) {
+        requests.push(store.dispatch(getOperatorDocumentation({ operatorId: operator.id, date })));
+      }
+      if (operatorChanged) {
+        requests.push(store.dispatch(getOperatorTimeline(operator.id)));
+        if (user.userId && (user.role === 'admin' || user.operatorIds && user.operatorIds.includes(+operator.id))) {
+          requests.push(store.dispatch(getOperatorPublicationAuthorization(operator.id)));
+        }
       }
     }
 
@@ -99,13 +99,6 @@ export async function getInitialProps({ query, asPath, res, store, ...rest }) {
   }
 
   await Promise.all(requests);
-
-  if (tab === 'documentation') {
-    // same reason as the date above, but it has to wait for the documentation request:
-    // the FMU list is derived from it
-    const fmus = getHistoricFMUs(store.getState());
-    store.dispatch(setOperatorDocumentationFMU(fmus.find((f) => f.id === query.fmuId) || null));
-  }
 
   return {};
 }

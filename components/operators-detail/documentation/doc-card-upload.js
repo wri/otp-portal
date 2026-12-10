@@ -5,9 +5,7 @@ import dayjs from 'dayjs';
 import { captureException } from 'utils/sentry';
 import toast from 'services/toast';
 
-import { useSelector } from 'react-redux';
-
-import { getOperatorDocumentationDate } from 'selectors/operators-detail/documentation';
+import useDocumentationFilters from 'hooks/operators-detail/use-documentation-filters';
 
 // Intl
 import { useIntl } from 'react-intl';
@@ -29,7 +27,7 @@ const DEFAULT_BUTTONS = {
 
 const DocCardUpload = ({ doc, properties, buttons = DEFAULT_BUTTONS, onChange }) => {
   const { docId, status, title, reason } = doc;
-  const date = useSelector(getOperatorDocumentationDate);
+  const { date } = useDocumentationFilters();
   const intl = useIntl();
 
   const triggerAddFile = (e) => {
