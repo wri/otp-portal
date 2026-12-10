@@ -16,8 +16,7 @@ import {
   getOperatorsUrl,
   getIntegratedAlertsMetadata
 } from 'modules/operators-ranking';
-import { getActiveLayers, getActiveInteractiveLayers, getActiveInteractiveLayersIds, getPopup, getTable, getActiveCountries } from 'selectors/operators-ranking';
-import useLegendLayers from 'hooks/use-legend-layers';
+import useRankingMap from 'hooks/operators/use-ranking-map';
 
 import modal from 'services/modal';
 
@@ -42,14 +41,17 @@ function OperatorsPage({ language }) {
   const intl = useIntl();
   const dispatch = useDispatch();
   const isMobile = useSelector((state) => state.user.userAgent.isMobile);
-  const operatorsRanking = useSelector((state) => state.operatorsRanking);
-  const { map, sidebar } = operatorsRanking;
-  const activeCountries = useSelector(getActiveCountries);
-  const activeLayers = useSelector(getActiveLayers);
-  const activeInteractiveLayers = useSelector(getActiveInteractiveLayers);
-  const activeInteractiveLayersIds = useSelector(getActiveInteractiveLayersIds);
-  const legendLayers = useLegendLayers(operatorsRanking.layersSettings, operatorsRanking.layersActive);
-  const popup = useSelector(getPopup);
+  const map = useSelector((state) => state.operatorsRanking.map);
+  const sidebar = useSelector((state) => state.operatorsRanking.sidebar);
+  const hasAlertsMetadata = useSelector((state) => !!state.operatorsRanking.layersSettings['integrated-alerts']);
+  const {
+    activeCountries,
+    activeLayers,
+    activeInteractiveLayers,
+    activeInteractiveLayersIds,
+    popup,
+    legendLayers
+  } = useRankingMap();
 
   // the location also goes into the URL, so a shared link opens the same view
   const updateMapLocation = (mapLocation) => {
@@ -68,7 +70,7 @@ function OperatorsPage({ language }) {
   useEffect(() => {
     // Set location
     updateMapLocation(getOperatorsUrl(router));
-    if (!operatorsRanking.layersSettings['integrated-alerts']) {
+    if (!hasAlertsMetadata) {
       dispatch(getIntegratedAlertsMetadata());
     }
 

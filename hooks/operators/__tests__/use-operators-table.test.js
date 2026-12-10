@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 
-import { getActiveCountries, getTable } from '../operators-ranking';
+import { buildOperatorsTable } from '../use-operators-table';
 
 // parsed operators, as the ranking thunk stores them
 const OPERATORS = [
@@ -28,35 +28,15 @@ const OPERATORS = [
   }
 ];
 
-const state = (filters = {}) => ({
-  operatorsRanking: {
-    data: OPERATORS,
-    filters: {
-      data: { country: [], certification: [], operator: '', fmu: '', ...filters },
-      options: {
-        country: [
-          { value: 7, iso: 'COG' },
-          { value: 47, iso: 'CMR' }
-        ]
-      }
-    }
-  }
-});
-const tableNames = (filters) => getTable(state(filters)).map((o) => o.name);
+const table = (filters = {}) => buildOperatorsTable(
+  OPERATORS,
+  { country: [], certification: [], operator: '', fmu: '', ...filters }
+);
+const tableNames = (filters) => table(filters).map((o) => o.name);
 
-describe('getActiveCountries', () => {
-  it('returns every country iso without a country filter', () => {
-    expect(getActiveCountries(state())).toEqual(['COG', 'CMR']);
-  });
-
-  it('returns only the selected countries', () => {
-    expect(getActiveCountries(state({ country: [47] }))).toEqual(['CMR']);
-  });
-});
-
-describe('getTable', () => {
+describe('buildOperatorsTable', () => {
   it('maps operators to table rows', () => {
-    const [row, other] = getTable(state());
+    const [row, other] = table();
 
     expect(row).toMatchObject({
       id: '1',

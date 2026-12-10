@@ -10,7 +10,7 @@ import { getStyleLayers, getStyleSource } from './utils';
 const DecodedRasterLayer = dynamic(() => import('./decoded-raster'), { ssr: false });
 
 /**
- * Renders layer specs (see `constants/layers.js` and the `getActiveLayers` selectors) onto the
+ * Renders layer specs (see `constants/layers.js` and the map hooks) onto the
  * map, using react-map-gl's own `<Source>` / `<Layer>` for everything mapbox can draw and
  * deck.gl for the GPU-decoded rasters.
  *
@@ -67,7 +67,7 @@ function useAnchorLayer(map) {
  * One layer spec's source and style layers.
  *
  * Split out of `LayerManager` so the parsing and the opacity baking can be memoised per layer:
- * the `getActiveLayers` selectors hand back the same layer object until their inputs actually
+ * the map hooks memoise their layers and hand back the same object until their inputs actually
  * change, so an unrelated re-render costs nothing here.
  */
 function SpecLayer({ layer, beforeId }) {

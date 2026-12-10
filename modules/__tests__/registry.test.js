@@ -56,7 +56,7 @@ describe('serializeState', () => {
 // in. Reading `state.<slice>` on a page that never imports it would be undefined at runtime.
 describe('page slices', () => {
   const ROOT = path.resolve(__dirname, '../..');
-  const DIRS = ['components', 'constants', 'hooks', 'modules', 'selectors', 'services', 'utils', 'pages'];
+  const DIRS = ['components', 'constants', 'hooks', 'modules', 'services', 'utils', 'pages'];
 
   const sliceOf = {};
   fs.readdirSync(path.join(ROOT, 'modules')).filter((f) => f.endsWith('.js')).forEach((f) => {

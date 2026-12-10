@@ -88,7 +88,7 @@ export default [
     // API spellings (kebab keys) belong in services/ parsers and thunk transforms; the rest of
     // the app reads the parsed camelCase fields. Writing kebab keys (request bodies) is fine, and
     // so is reading headers or layersSettings, whose keys are header names and map layer ids.
-    files: ['components/**', 'pages/**', 'hooks/**', 'utils/**', 'constants/**', 'selectors/**'],
+    files: ['components/**', 'pages/**', 'hooks/**', 'utils/**', 'constants/**'],
     ignores: ['**/__tests__/**'],
     rules: {
       'no-restricted-syntax': ['error',

@@ -7,13 +7,13 @@ import { defineConfig } from 'vitest/config';
 const nyc = JSON.parse(readFileSync(new URL('./.nycrc.json', import.meta.url), 'utf8'));
 
 /**
- * The app imports its own modules as bare specifiers (`constants/layers`, `selectors/utils`),
+ * The app imports its own modules as bare specifiers (`constants/layers`, `hooks/use-user`),
  * which next resolves through `baseUrl: "."` in jsconfig.json. Vite needs to be told the same
  * thing, so every top-level source directory is aliased back to the repo root.
  */
-const SOURCE_DIRS = ['components', 'constants', 'hooks', 'lang', 'modules', 'selectors', 'services', 'utils'];
+const SOURCE_DIRS = ['components', 'constants', 'hooks', 'lang', 'modules', 'services', 'utils'];
 
-// Components and some selectors keep JSX in .js files, which vite parses as plain JS.
+// Components keep JSX in .js files, which vite parses as plain JS.
 // Only files importing React are transformed: reprinting shifts columns, and the coverage
 // merge in script/coverage-report matches counters by source location.
 const jsxInJs = {
