@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { useSelector } from 'react-redux';
 
 import { PALETTE_COLOR_1 } from 'constants/charts';
 import { LAYERS } from 'constants/layers';
@@ -203,12 +202,9 @@ export function getInteractiveLayerIds(layers) {
     .flatMap(l => (l.render.layers || []).map((rl, i) => getStyleLayerId(l.id, rl, i)));
 }
 
-// The /observations map layers and the ids of the clickable ones
-export default function useObservationsMap() {
-  const observations = useSelector((state) => state.observations.data);
-  const cluster = useSelector((state) => state.observations.cluster);
-  const zoom = useSelector((state) => state.observations.map.zoom);
-
+// The /observations map layers and the ids of the clickable ones, for the page's observations,
+// its open cluster and the map's zoom
+export default function useObservationsMap(observations, cluster, zoom) {
   // separate memos: panning and zooming rebuild the cluster and FMU layers, not every observation
   const clusterLayers = useMemo(() => buildClusterLayers(cluster, zoom), [cluster, zoom]);
   const fmusLayer = useMemo(() => buildFmusLayer(zoom), [zoom]);

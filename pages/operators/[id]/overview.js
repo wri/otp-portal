@@ -6,8 +6,8 @@ import Layout, { getInitialProps } from 'components/operators-detail/layout';
 // Operator Details Tabs
 import OperatorsDetailOverview from 'components/operators-detail/overview';
 
-export const OperatorsDetailOverviewPage = () => (
-  <Layout>
+export const OperatorsDetailOverviewPage = (props) => (
+  <Layout {...props}>
     <OperatorsDetailOverview />
   </Layout>
 );

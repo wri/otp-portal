@@ -1,10 +1,10 @@
 import { useMemo } from 'react';
-import { useSelector } from 'react-redux';
 import Fuse from 'fuse.js';
 
 import { SEARCH_OPTIONS } from 'constants/general';
 import { HELPERS_DOC } from 'utils/documentation';
 import searchFMUs from 'utils/search-fmus';
+import useRankingState from 'hooks/operators/use-ranking-state';
 
 // The ranking operators that pass the sidebar filters, as table rows
 export function buildOperatorsTable(operators, filters) {
@@ -43,9 +43,7 @@ export function buildOperatorsTable(operators, filters) {
 }
 
 export default function useOperatorsTable() {
-  const operators = useSelector((state) => state.operatorsRanking.data);
-  const loading = useSelector((state) => state.operatorsRanking.loading);
-  const filters = useSelector((state) => state.operatorsRanking.filters.data);
+  const { operators, operatorsLoading: loading, state: { filters } } = useRankingState();
   const rows = useMemo(() => buildOperatorsTable(operators, filters), [operators, filters]);
 
   return { rows, loading, filters };

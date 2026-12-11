@@ -9,15 +9,15 @@ import { HELPERS_DOC, getTodayDate } from 'utils/documentation';
 // Intl
 import { useIntl } from 'react-intl';
 
-// Redux
+import { settle } from 'services/fetch-api';
 import {
-  getOperator,
-  getOperatorBySlug,
-  getOperatorDocumentation,
-  getOperatorPublicationAuthorization,
-  getOperatorTimeline,
-  getOperatorObservations
-} from 'modules/operators-detail';
+  fetchOperator,
+  fetchOperatorBySlug,
+  fetchOperatorDocumentation,
+  fetchOperatorObservations,
+  fetchOperatorPublicationAuthorization,
+  fetchOperatorTimeline
+} from 'services/operators';
 
 import Link from 'next/link';
 
@@ -27,7 +27,7 @@ import StaticHeader from 'components/ui/static-header';
 import Tabs from 'components/ui/tabs';
 import Spinner from 'components/ui/spinner';
 import useUser from 'hooks/use-user';
-import useOperator from 'hooks/operators-detail/use-operator';
+import { OperatorDetailProvider, useOperatorDetailState } from 'hooks/operators-detail/use-operator';
 
 const TABS_OPERATORS_DETAIL = [{
   label: 'overview',
@@ -48,66 +48,60 @@ const COUNTRIES_FRENCH_FIX = {
   'GAB': 'au', // Gabon
 };
 
-// shared getInitialProps for operator's detail pages
-export async function getInitialProps({ query, asPath, res, store, ...rest }) {
-  let { operatorsDetail, user } = store.getState();
-  const requests = [];
+const NOTHING = { data: [] };
+
+// Shared getInitialProps for the operator detail pages: the operator and what its tab shows, for
+// the layout's state (useOperatorDetailState). Switching tabs hits the browser cache
+// (services/operators.js), not the API.
+export async function getInitialProps({ query, asPath, user, language }) {
   const { id } = query;
   const tab = asPath.split('/').pop().split('?')[0];
+  const options = { locale: language };
 
   // we are going to redirect to slug if the id is a number
   if (!isNaN(id)) {
-    await store.dispatch(getOperator(id));
-    const operator = store.getState().operatorsDetail.data;
+    const operator = await fetchOperator(id, options).catch(() => null);
 
     if (!operator || isEmpty(operator)) {
       return { statusCode: 404 };
     }
-    return { redirectTo: asPath.replace(`/${id}`, `/${operator.slug}`) }
+    return { redirectTo: asPath.replace(`/${id}`, `/${operator.slug}`) };
   }
 
-  const operatorChanged = operatorsDetail.data.slug !== id;
-  if (operatorChanged) {
-    await store.dispatch(getOperatorBySlug({ slug: id }));
-  }
-  operatorsDetail = store.getState().operatorsDetail;
-  const operator = operatorsDetail.data;
-
-  if (operator && !isEmpty(operator)) {
-    if (tab === 'documentation') {
-      const { documentation } = operatorsDetail;
-      // the same default date as useDocumentationFilters, so the client doesn't refetch on mount
-      const date = query.date || getTodayDate();
-      const operatorChanged = documentation.operatorId !== operator.id;
-
-      if (operatorChanged || documentation.date !== date) {
-        requests.push(store.dispatch(getOperatorDocumentation({ operatorId: operator.id, date })));
-      }
-      if (operatorChanged) {
-        requests.push(store.dispatch(getOperatorTimeline(operator.id)));
-        if (user.userId && (user.role === 'admin' || user.operatorIds && user.operatorIds.includes(+operator.id))) {
-          requests.push(store.dispatch(getOperatorPublicationAuthorization(operator.id)));
-        }
-      }
-    }
-
-    if (operatorsDetail.observations.operatorId !== operator.id && (tab === 'observations' || tab === 'overview')) {
-      requests.push(store.dispatch(getOperatorObservations(operator.id)));
-    }
-  } else {
+  const operator = await fetchOperatorBySlug(id, options).catch(() => null);
+  if (!operator || isEmpty(operator)) {
     return { statusCode: 404 };
   }
 
-  await Promise.all(requests);
+  const onDocumentation = tab === 'documentation';
+  // the same default date as useDocumentationFilters, so the client doesn't refetch on mount
+  const date = query.date || getTodayDate();
+  const canManage = user.userId && (user.role === 'admin' || (user.operatorIds || []).includes(+operator.id));
 
-  return {};
+  const [documentation, timeline, publicationAuthorization, observations] = await Promise.all([
+    onDocumentation ? settle(fetchOperatorDocumentation(operator.id, date, options), []) : NOTHING,
+    onDocumentation ? settle(fetchOperatorTimeline(operator.id, options), []) : NOTHING,
+    onDocumentation && canManage ? fetchOperatorPublicationAuthorization(operator.id, options).catch(() => null) : null,
+    tab === 'observations' || tab === 'overview' ? settle(fetchOperatorObservations(operator.id, options), []) : NOTHING
+  ]);
+
+  return {
+    operatorsDetail: {
+      data: operator,
+      documentation: { data: documentation.data, date: onDocumentation ? date : null },
+      timeline: { data: timeline.data },
+      observations: { data: observations.data },
+      publicationAuthorization
+    }
+  };
 }
 
-const OperatorsDetailLayout = ({ children }) => {
+const OperatorsDetailLayout = ({ children, operatorsDetail: initial }) => {
   const router = useRouter();
   const intl = useIntl();
   const user = useUser();
-  const { data: operator, loading } = useOperator();
+  const detail = useOperatorDetailState(initial);
+  const { data: operator, loading } = detail;
 
   const getTabOptions = useMemo(() => {
     const observationsCount = operator.observations ? operator.observations.filter(o => !o.hidden).length : 0;
@@ -195,13 +189,17 @@ const OperatorsDetailLayout = ({ children }) => {
         selected={tab}
       />
 
-      {children}
+      <OperatorDetailProvider value={detail}>
+        {children}
+      </OperatorDetailProvider>
     </Layout>
   );
 };
 
 OperatorsDetailLayout.propTypes = {
   children: PropTypes.any.isRequired,
+  // getInitialProps's
+  operatorsDetail: PropTypes.shape({ data: PropTypes.object.isRequired }).isRequired,
 };
 
 export default OperatorsDetailLayout;

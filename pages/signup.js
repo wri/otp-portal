@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 
-import { getCountries } from 'modules/countries';
-
 // Intl
 import { useIntl } from 'react-intl';
 
@@ -51,11 +49,6 @@ const SignUp = (props) => {
       )}
     </Layout>
   );
-}
-
-SignUp.getInitialProps = async ({ store }) => {
-  await store.dispatch(getCountries());
-  return {};
 }
 
 export default SignUp;

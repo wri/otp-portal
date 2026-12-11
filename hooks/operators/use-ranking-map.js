@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { useSelector } from 'react-redux';
 
 import { getClickedLayers, getInteractiveLayersIds, getParams, getPopupPosition } from 'components/map/layers';
 import { LAYERS } from 'constants/layers';
 import useLegendLayers from 'hooks/use-legend-layers';
+import { FILTER_OPTIONS } from 'hooks/operators/use-ranking-state';
 
 // iso codes of the countries in the filter, or of every country without one
 export function getActiveCountries(countryOptions, countryFilter) {
@@ -40,18 +40,13 @@ export function buildRankingLayers(layersActive, layersSettings, countryIsoCodes
     });
 }
 
-// The /operators map: layers, the clicked ones for the popup, and the legend
-export default function useRankingMap() {
-  const layersActive = useSelector((state) => state.operatorsRanking.layersActive);
-  const layersSettings = useSelector((state) => state.operatorsRanking.layersSettings);
-  const interactions = useSelector((state) => state.operatorsRanking.interactions);
-  const latlng = useSelector((state) => state.operatorsRanking.latlng);
-  const countryOptions = useSelector((state) => state.operatorsRanking.filters.options.country);
-  const countryFilter = useSelector((state) => state.operatorsRanking.filters.data.country);
-
+// The /operators map for the page state (see rankingReducer): layers, the clicked ones for the
+// popup, and the legend
+export default function useRankingMap({ layersActive, layersSettings, interactions, latlng, filters }) {
+  const countryFilter = filters.country;
   const activeCountries = useMemo(
-    () => getActiveCountries(countryOptions, countryFilter),
-    [countryOptions, countryFilter]
+    () => getActiveCountries(FILTER_OPTIONS.country, countryFilter),
+    [countryFilter]
   );
   const activeLayers = useMemo(
     () => buildRankingLayers(layersActive, layersSettings, activeCountries),

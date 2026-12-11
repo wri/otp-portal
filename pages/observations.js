@@ -1,15 +1,16 @@
-import React, { Fragment, useState, useEffect, useMemo, useRef } from 'react';
+import React, { Fragment, useState, useMemo, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { sortBy } from 'utils/general';
-import { useDispatch, useSelector } from 'react-redux';
-import { useRouter } from 'next/router';
 import dynamic from 'next/dynamic';
 import { useIntl } from 'react-intl';
 
 import getBBox from '@turf/bbox';
 
 import modal from 'services/modal';
+import { fetchObservationFilterOptions, fetchObservationList } from 'services/observations-list';
+import useApi from 'hooks/use-api';
 import useDeepCompareEffect from 'hooks/use-deep-compare-effect';
+import useUrlFilters from 'hooks/use-url-filters';
 
 import useObservationsMap, { OBSERVATIONS_LEAVES_LAYER_ID } from 'hooks/observations/use-observations-map';
 import useObservationsLegend from 'hooks/observations/use-observations-legend';
@@ -24,16 +25,6 @@ import Spinner from 'components/ui/spinner';
 import StaticTabs from 'components/ui/static-tabs';
 
 import FAAttributions from 'components/map/fa-attributions';
-
-import {
-  getObservations,
-  getFilters,
-  setFilters,
-  getObservationsUrl,
-  setActiveColumns,
-  setObservationsMapLocation,
-  setObservationsMapCluster
-} from 'modules/observations';
 
 import { FILTERS_REFS, FILTER_RULES } from 'constants/observations';
 import { narrowFilterOptions } from 'utils/filter-options';
@@ -51,18 +42,31 @@ const MapControls = dynamic(() => import('components/map/map-controls'), { ssr: 
 const ZoomControl = dynamic(() => import('components/map/controls/zoom-control'), { ssr: false });
 const LayerManager = dynamic(() => import('components/map/layer-manager'), { ssr: false });
 
+const DEFAULT_COLUMNS = ['date', 'country', 'operator', 'category', 'observation', 'level', 'fmu', 'report'];
+const DEFAULT_VIEWPORT = { zoom: 5, latitude: -1.45, longitude: 15 };
+const NO_CLUSTER = {};
+const NO_OBSERVATIONS = [];
+const NO_OPTIONS = {};
+
 const ObservationsPage = (props) => {
-  const router = useRouter();
   const intl = useIntl();
-  const dispatch = useDispatch();
-  const observations = useSelector((state) => state.observations);
-  const { data: filters, options: filterOptions } = observations.filters;
+  const [filters, setFilters] = useUrlFilters();
+  const filterOptions = useApi(`observation-filters:${intl.locale}`, () => fetchObservationFilterOptions(intl.locale));
+  const observationsRequest = useApi(
+    `observations:${intl.locale}:${JSON.stringify(filters)}`,
+    () => fetchObservationList(filters, intl.locale)
+  );
+  const observations = observationsRequest.data || NO_OBSERVATIONS;
+  const { loading } = observationsRequest;
   // only the options the other active filters still allow
   const narrowedOptions = useMemo(
-    () => narrowFilterOptions(filters, filterOptions, FILTER_RULES),
-    [filters, filterOptions]
+    () => narrowFilterOptions(filters, filterOptions.data || NO_OPTIONS, FILTER_RULES),
+    [filters, filterOptions.data]
   );
-  const { layers: observationsLayers, interactiveLayerIds } = useObservationsMap();
+  const [columns, setColumns] = useState(DEFAULT_COLUMNS);
+  const [viewport, setViewport] = useState(DEFAULT_VIEWPORT);
+  const [openCluster, setOpenCluster] = useState(NO_CLUSTER);
+  const { layers: observationsLayers, interactiveLayerIds } = useObservationsMap(observations, openCluster, viewport.zoom);
   const observationsLegend = useObservationsLegend();
   const [tab, setTab] = useState('observations-list');
   const [popup, setPopup] = useState(null);
@@ -70,19 +74,10 @@ const ObservationsPage = (props) => {
   const mapRef = useRef(null);
   const makeJumpToStaticHeaderRef = useRef(false);
 
-  useEffect(() => {
-    dispatch(getFilters());
-  }, []);
-
   useDeepCompareEffect(() => {
-    dispatch(getObservations());
-    dispatch(setObservationsMapCluster({}));
+    setOpenCluster(NO_CLUSTER);
     setPopup(null);
   }, [filters]);
-
-  useEffect(() => {
-    dispatch(getObservationsUrl(router));
-  }, [router.asPath]);
 
   useDeepCompareEffect(() => {
     const obsLayer = observationsLayers.find((l) => l.id === 'observations');
@@ -96,7 +91,7 @@ const ObservationsPage = (props) => {
         },
       });
     }
-  }, [observations.data]);
+  }, [observations]);
 
   const onCustomAttribute = (e) => {
     e.preventDefault();
@@ -111,14 +106,15 @@ const ObservationsPage = (props) => {
 
   const onViewportChange = (mapLocation) => {
     // if zoom level changes (rounding as sometimes is like 4.999999...) then hide open cluster
-    if (Math.round(observations.map.zoom) != Math.round(mapLocation.zoom)) {
-      dispatch(setObservationsMapCluster({}));
+    if (Math.round(viewport.zoom) != Math.round(mapLocation.zoom)) {
+      setOpenCluster(NO_CLUSTER);
     }
-    dispatch(setObservationsMapLocation(mapLocation));
+    setViewport(mapLocation);
   };
 
   const onClick = (e) => {
-    const { cluster: clusterProp, map } = observations;
+    const clusterProp = openCluster;
+    const map = viewport;
     const element = e.originalEvent.target;
 
     if (e.features && e.features.length && !element.classList?.contains('mapbox-prevent-click')) { // No better way to do this
@@ -131,12 +127,12 @@ const ObservationsPage = (props) => {
       if (cluster) {
         if (+clusterId !== +clusterProp.id) {
           if (map.zoom < 12 && point_count > 16) {
-            dispatch(setObservationsMapLocation({
+            setViewport({
               ...map,
               longitude: lngLat.lng,
               latitude: lngLat.lat,
               zoom: map.zoom + 2
-            }));
+            });
             return;
           }
 
@@ -148,21 +144,21 @@ const ObservationsPage = (props) => {
             .getSource(source)
             .getClusterLeaves(clusterId, point_count, 0, (error, fts) => {
               if (error) {
-                dispatch(setObservationsMapCluster({}));
+                setOpenCluster(NO_CLUSTER);
                 return true;
               }
 
-              dispatch(setObservationsMapCluster({
+              setOpenCluster({
                 id: clusterId,
                 coordinates: geometry.coordinates,
                 features: sortBy(fts, 'properties.level'),
                 layers,
-              }));
+              });
 
               return fts;
             });
         } else {
-          dispatch(setObservationsMapCluster({}));
+          setOpenCluster(NO_CLUSTER);
         }
 
         if (popup) {
@@ -180,7 +176,7 @@ const ObservationsPage = (props) => {
           }
         });
         if (feature.layer.id !== OBSERVATIONS_LEAVES_LAYER_ID) {
-          dispatch(setObservationsMapCluster({}));
+          setOpenCluster(NO_CLUSTER);
         }
       }
     }
@@ -250,8 +246,8 @@ const ObservationsPage = (props) => {
               <Filters
                 options={narrowedOptions}
                 filters={filters}
-                setFilters={(filter) => dispatch(setFilters(filter))}
-                loading={observations.filters.loading}
+                setFilters={setFilters}
+                loading={filterOptions.loading}
                 filtersRefs={FILTERS_REFS}
               />
             </div>
@@ -259,8 +255,8 @@ const ObservationsPage = (props) => {
             <div className="columns small-12 medium-6 medium-offset-1">
               {/* Overview by category graphs */}
               <Overview
-                parsedObservations={observations.data}
-                loading={observations.loading}
+                parsedObservations={observations}
+                loading={loading}
                 onShowObservations={onShowObservations}
                 onShowMap={onShowMap}
               />
@@ -291,14 +287,14 @@ const ObservationsPage = (props) => {
       {tab === 'observations-list' && (
         <section className="c-section -relative">
           <div className="l-container">
-            <Spinner isLoading={observations.loading} />
+            <Spinner isLoading={loading} />
             <div className="c-field -fluid -valid">
               <CheckboxGroup
                 className="-single-row -small -secondary"
                 name="observations-columns"
-                onChange={(value) => dispatch(setActiveColumns(value))}
+                onChange={setColumns}
                 properties={{
-                  default: observations.columns,
+                  default: columns,
                   name: 'observations-columns',
                 }}
                 options={tableOptions}
@@ -308,10 +304,10 @@ const ObservationsPage = (props) => {
             <Table
               className="-fit-to-page"
               sortable
-              data={observations.data}
+              data={observations}
               options={{
                 columns: columnHeaders.filter((header) =>
-                  observations.columns.includes(header.accessor)
+                  columns.includes(header.accessor)
                 ),
                 pageSize: 50,
                 pagination: true,
@@ -322,7 +318,7 @@ const ObservationsPage = (props) => {
                   defaultMessage: 'There are no observations that match your selected criteria'
                 }),
                 showPageSizeOptions: false,
-                loading: observations.loading,
+                loading,
                 // Api pagination & sort
                 // pages: observations.totalSize,
                 // page: this.state.page - 1,
@@ -333,9 +329,9 @@ const ObservationsPage = (props) => {
                     desc: true,
                   },
                 ],
-                showSubComponent: observations.columns.includes('location'),
+                showSubComponent: columns.includes('location'),
                 subComponent: (row) =>
-                  observations.columns.includes('location') && (
+                  columns.includes('location') && (
                     <MapSubComponent
                       id={row.original.id}
                       language={props.language}
@@ -351,14 +347,14 @@ const ObservationsPage = (props) => {
 
       {tab === 'map-view' && (
         <div className="c-map-container -static">
-          <Spinner isLoading={observations.loading} />
+          <Spinner isLoading={loading} />
           {/* Map */}
           <Map
             language={props.language}
             // options
             scrollZoom={false}
             // viewport
-            viewport={observations.map}
+            viewport={viewport}
             onViewportChange={onViewportChange}
             // Bounds
             bounds={bounds}
@@ -407,10 +403,5 @@ const ObservationsPage = (props) => {
 ObservationsPage.propTypes = {
   language: PropTypes.string.isRequired
 };
-
-ObservationsPage.getInitialProps = async ({ store, query }) => {
-  store.dispatch(getObservationsUrl({ query }));
-  return {};
-}
 
 export default ObservationsPage;

@@ -1,13 +1,9 @@
-import React, { useEffect } from 'react';
-import { Provider } from 'react-redux';
+import React, { useEffect, useMemo, useState } from 'react';
 import Router from 'next/router';
 import { IntlProvider } from 'react-intl';
 
-import { setUser, setUserAgent, removeUser } from 'modules/user';
 import { fetchCurrentUser } from 'services/user';
-import { setLanguage } from 'modules/language';
-import { getCountries } from 'modules/countries';
-import { getOperators } from 'modules/operators';
+import { UserContext, getClientSession, setClientSession } from 'hooks/use-user';
 
 import HotJar from 'components/layout/hotjar';
 import GoogleTagManager from 'components/layout/google-tag-manager';
@@ -19,7 +15,6 @@ import { setUnauthorizedHandler } from 'services/api';
 import { track } from 'services/server/server-timing';
 import { getCookie } from 'services/cookies';
 import { isMobileUserAgent } from 'utils/user-agent';
-import wrapper from 'store';
 
 import 'css/index.scss';
 import { WebVitalsTracking } from '~/components/layout/web-vitals-tracking';
@@ -43,13 +38,8 @@ if (typeof window === 'undefined') {
 // (see the API's APIController#auth_cookie_name).
 const AUTH_COOKIE_NAME = 'otp_auth_token';
 
-function nextReduxWrapperHydrateWarning(...args) {
-  return /Cannot update a component/.test(args[0]) && args[2] === 'MyApp';
-}
-
 const IGNORE_WARNINGS = [
-  /`legacyBehavior` is deprecated and will be removed in a future release. A codemod is available to upgrade your components:/,
-  nextReduxWrapperHydrateWarning
+  /`legacyBehavior` is deprecated and will be removed in a future release. A codemod is available to upgrade your components:/
 ];
 const consoleError = console.error;
 console.error = (...args) => {
@@ -62,30 +52,28 @@ if (process.env.NODE_ENV !== 'production') {
   console.info('Application is ignoring warnings:', IGNORE_WARNINGS.map(w => (typeof w === 'function' ? w.name : w.source)));
 }
 
-const MyApp = ({ Component, ...rest }) => {
-  const { store, props } = wrapper.useWrappedStore(rest);
-  const { pageProps, defaultLocale, language } = props;
+const MyApp = ({ Component, pageProps, defaultLocale, language, user: initialUser, userAgent: initialUserAgent }) => {
   // OTP_PORTAL_TRANSLATIONS is a global variable set in script loaded in _document.js
   const messages = translations ? translations[language] : window.OTP_PORTAL_TRANSLATIONS;
 
   if (!messages) { throw new Error(`No translations found for language ${language}`); }
-  const user = store.getState().user;
+  // set on the server; login and logout reload the page, so only a 401 changes the user after that
+  const [user, setUser] = useState(initialUser || {});
+  const [userAgent] = useState(initialUserAgent || {});
+  const userContext = useMemo(() => ({ user, userAgent, setUser }), [user, userAgent]);
 
   useEffect(() => {
-    if (!pageProps.statusCode) {
-      store.dispatch(getOperators());
-      store.dispatch(getCountries());
-    }
-  }, [pageProps.statusCode]);
+    setClientSession({ user, userAgent });
+  }, [user, userAgent]);
 
   // Reconcile stale auth when the session cookie expires mid-session. A client
   // request returning 401 means we're no longer authenticated even though the
-  // Redux user state still says we are. Clearing it gives logged-out chrome, and
+  // user state still says we are. Clearing it gives logged-out chrome, and
   // the protected pages redirect off their own getInitialProps on the next
   // navigation - no reload, which against a cached current-user would just loop.
   useEffect(() => {
     setUnauthorizedHandler(() => {
-      if (user?.userId) store.dispatch(removeUser());
+      if (user.userId) setUser({});
     });
     return () => setUnauthorizedHandler(null);
   }, [user]);
@@ -120,6 +108,9 @@ const MyApp = ({ Component, ...rest }) => {
   //   }
   // }, []);
 
+  // a redirect in the browser: getInitialProps returned no page, the router is moving on
+  if (!pageProps) return null;
+
   if (pageProps.statusCode) {
     return <Error statusCode={pageProps.statusCode} />;
   }
@@ -131,28 +122,26 @@ const MyApp = ({ Component, ...rest }) => {
       textComponent="span"
       defaultLocale={defaultLocale}
     >
-      <Provider store={store}>
-        <>
-          <WebVitalsTracking />
-          <GoogleTagManager />
-          <HotJar />
-          <PageViewTracking />
-          <IconSymbols />
-          <Component {...pageProps} language={language} />
-        </>
-      </Provider>
+      <UserContext.Provider value={userContext}>
+        <WebVitalsTracking />
+        <GoogleTagManager />
+        <HotJar />
+        <PageViewTracking />
+        <IconSymbols />
+        <Component {...pageProps} language={language} />
+      </UserContext.Provider>
     </IntlProvider>
   );
 }
 
-MyApp.getInitialProps = wrapper.getInitialAppProps(store => async ({ Component, ctx }) => {
+MyApp.getInitialProps = async ({ Component, ctx }) => {
   const { req, res, locale, defaultLocale } = ctx;
   const isServer = !!req;
-  const state = store.getState();
   const language = locale || 'en';
 
   const run = async () => {
     let user = null;
+    let userAgent;
 
     if (isServer) {
       // Only the auth cookie can mean a session. Gating on any cookie made every
@@ -177,19 +166,17 @@ MyApp.getInitialProps = wrapper.getInitialAppProps(store => async ({ Component, 
       doneAuth();
 
       const ua = req.headers['user-agent'] || '';
-      const userAgent = {
-        ua,
-        isMobile: isMobileUserAgent(ua)
-      }
-      store.dispatch(setUserAgent(userAgent));
+      userAgent = { ua, isMobile: isMobileUserAgent(ua) };
     } else {
-      user = state.user;
+      ({ user, userAgent } = getClientSession());
     }
 
     const { token, ...safeUser } = user || {};
 
-    store.dispatch(setLanguage(language));
-    store.dispatch(setUser(safeUser));
+    // pages read these from ctx
+    ctx.language = language;
+    ctx.user = safeUser;
+    ctx.userAgent = userAgent;
 
     const donePage = track(req, 'page');
     const pageProps = Component.getInitialProps ?
@@ -215,7 +202,7 @@ MyApp.getInitialProps = wrapper.getInitialAppProps(store => async ({ Component, 
       return {};
     }
 
-    return { pageProps, language, defaultLocale };
+    return { pageProps, language, defaultLocale, user: safeUser, userAgent };
   };
 
   if (typeof window === 'undefined') {
@@ -223,6 +210,6 @@ MyApp.getInitialProps = wrapper.getInitialAppProps(store => async ({ Component, 
     return runWithRequest(req?.headers, run);
   }
   return run();
-});
+};
 
 export default MyApp;

@@ -1,22 +1,21 @@
-import { useCallback, useEffect } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
+import { useCallback } from 'react';
 
-import { dismissAll, getNotifications } from 'modules/notifications';
+import { dismissNotification, fetchNotifications } from 'services/notifications';
+import createResource from 'utils/create-resource';
+
+const notifications = createResource(fetchNotifications);
 
 // { data, loading, error }. `load` only on the instance that should fetch them; the others
 // read the same list.
 export default function useNotifications(load = false) {
-  const dispatch = useDispatch();
-
-  useEffect(() => {
-    if (load) dispatch(getNotifications());
-  }, [load, dispatch]);
-
-  return useSelector((state) => state.notifications);
+  return notifications.use(load);
 }
 
 // Dismisses them on the API and empties the list
 export function useDismissAllNotifications() {
-  const dispatch = useDispatch();
-  return useCallback(() => dispatch(dismissAll()), [dispatch]);
+  const { data } = notifications.use(false);
+  return useCallback(() => {
+    data.forEach((notification) => dismissNotification(notification.id));
+    notifications.set([]);
+  }, [data]);
 }

@@ -5,7 +5,7 @@ import classnames from 'classnames';
 // Next components
 import Link from 'next/link';
 
-export default function Tabs({ options, selected, href }) {
+export default function Tabs({ options, selected, href, shallow = false }) {
   useEffect(() => {
     const element = document.querySelector(`.tabs-btn.-active`);
     if (element) {
@@ -33,6 +33,7 @@ export default function Tabs({ options, selected, href }) {
                 <Link
                   href={linkHref}
                   as={linkAs}
+                  shallow={shallow}
                   prefetch={false}
                   className={`tabs-btn ${btnClasses}`}
                   data-test-id={`tab-${option.value}`}>
@@ -53,5 +54,7 @@ export default function Tabs({ options, selected, href }) {
 Tabs.propTypes = {
   options: PropTypes.array.isRequired,
   href: PropTypes.object.isRequired,
-  selected: PropTypes.string.isRequired
+  selected: PropTypes.string.isRequired,
+  // for pages whose tabs share the page props: switching skips getInitialProps and its requests
+  shallow: PropTypes.bool
 };

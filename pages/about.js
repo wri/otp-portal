@@ -1,13 +1,11 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { sortBy } from 'utils/general';
 
 import { useIntl } from 'react-intl';
 
-// Redux
-import { useSelector } from 'react-redux';
-import { getPartners } from 'modules/partners';
-import { getDonors } from 'modules/donors';
-import { getAbout } from 'modules/about';
+import { settle } from 'services/fetch-api';
+import { fetchAboutPage, fetchDonors, fetchPartners } from 'services/content';
 
 // Components
 import Layout from 'components/layout/layout';
@@ -15,11 +13,8 @@ import StaticHeader from 'components/ui/static-header';
 import PartnerCard from 'components/ui/partner-card';
 import Html from 'components/html';
 
-const AboutPage = () => {
+const AboutPage = ({ about, partners, donors }) => {
   const intl = useIntl();
-  const about = useSelector((state) => state.about);
-  const partners = useSelector((state) => state.partners);
-  const donors = useSelector((state) => state.donors);
   const renderDonors = () => {
     const prioritisedDonors = sortBy(donors.data, 'priority') || donors.data;
 
@@ -116,14 +111,21 @@ const AboutPage = () => {
   );
 };
 
-AboutPage.getInitialProps = async ({ store }) => {
-  await Promise.all([
-    store.dispatch(getPartners()),
-    store.dispatch(getDonors()),
-    store.dispatch(getAbout())
+AboutPage.getInitialProps = async ({ language }) => {
+  const [about, partners, donors] = await Promise.all([
+    settle(fetchAboutPage(language), null),
+    settle(fetchPartners(), []),
+    settle(fetchDonors(language), [])
   ]);
 
-  return {};
+  return { about, partners, donors };
+};
+
+// each { data, error }
+AboutPage.propTypes = {
+  about: PropTypes.object.isRequired,
+  partners: PropTypes.object.isRequired,
+  donors: PropTypes.object.isRequired
 };
 
 export default AboutPage;

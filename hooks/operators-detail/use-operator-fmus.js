@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { useSelector } from 'react-redux';
 
 import { getInteractiveLayersIds, getParams } from 'components/map/layers';
 import { LAYERS } from 'constants/layers';
 import useLegendLayers from 'hooks/use-legend-layers';
+import useOperator from 'hooks/operators-detail/use-operator';
 import { sortBy } from 'utils/general';
 
 // Analysis layers; each FMU carries its analysis date range under the layer id
@@ -95,13 +95,10 @@ export function withAnalysis(legendLayers, analysis, selectedFmuId) {
   });
 }
 
-// The operator's FMU tab: its FMUs, the one selected by the URL's fmuId, and the map layers and legend
-export default function useOperatorFmus(fmuId) {
-  const operator = useSelector((state) => state.operatorsDetail.data);
-  const layersActive = useSelector((state) => state.operatorsDetailFmus.layersActive);
-  const layersSettings = useSelector((state) => state.operatorsDetailFmus.layersSettings);
-  const fmuBounds = useSelector((state) => state.operatorsDetailFmus.fmuBounds);
-  const analysis = useSelector((state) => state.operatorsDetailFmus.analysis);
+// The operator's FMU tab: its FMUs, the one selected by the URL's fmuId, and the map layers and
+// legend for the tab's state (useFmusState)
+export default function useOperatorFmus(fmuId, { layersActive, layersSettings, fmuBounds, analysis }) {
+  const operator = useOperator().data;
 
   const fmus = useMemo(
     () => (operator.loadedFMUS ? sortBy(operator.fmus, 'name') || NO_FMUS : NO_FMUS),

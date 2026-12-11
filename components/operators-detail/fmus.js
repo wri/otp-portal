@@ -1,5 +1,5 @@
 /* eslint-disable react/prefer-stateless-function */
-import React, { Fragment, memo, useMemo } from 'react';
+import React, { Fragment, memo } from 'react';
 import PropTypes from 'prop-types';
 
 import isEqual from 'react-fast-compare';
@@ -7,16 +7,9 @@ import { debounce } from 'utils/general';
 
 import getBBox from '@turf/bbox';
 
-// Redux
-import { useDispatch, useSelector } from 'react-redux';
-import {
-  getIntegratedAlertsMetadata,
-  setOperatorsDetailMapLocation,
-  setOperatorsDetailMapLayersSettings,
-  setOperatorsDetailFmuBounds,
-  setOperatorsDetailAnalysis
-} from 'modules/operators-detail-fmus';
 import useOperatorFmus, { ANALYSIS_TYPES } from 'hooks/operators-detail/use-operator-fmus';
+import useFmusState from 'hooks/operators-detail/use-fmus-state';
+import useOperator from 'hooks/operators-detail/use-operator';
 
 // Intl
 import { useIntl } from 'react-intl';
@@ -370,24 +363,15 @@ OperatorsDetailFMUs.propTypes = {
   setOperatorsDetailAnalysis: PropTypes.func
 };
 
-// Gives the class the props connect used to compute. memo keeps connect's skipping of re-renders
-// when the page passes unchanged props, which matters for the map.
+// Gives the class its state and actions as props. memo skips re-renders when the page passes
+// unchanged props, which matters for the map.
 const OperatorsDetailFMUsContainer = memo(function OperatorsDetailFMUsContainer(props) {
   const intl = useIntl();
   const deviceInfo = useDeviceInfo();
-  const dispatch = useDispatch();
 
-  const operatorsDetail = useSelector((state) => state.operatorsDetail);
-  const operatorsDetailFmus = useSelector((state) => state.operatorsDetailFmus);
-  const { fmus, fmu, activeLayers, activeInteractiveLayersIds, legendLayers } = useOperatorFmus(props.fmuId);
-
-  const actions = useMemo(() => ({
-    getIntegratedAlertsMetadata: () => dispatch(getIntegratedAlertsMetadata()),
-    setOperatorsDetailMapLocation: (payload) => dispatch(setOperatorsDetailMapLocation(payload)),
-    setOperatorsDetailMapLayersSettings: (payload) => dispatch(setOperatorsDetailMapLayersSettings(payload)),
-    setOperatorsDetailFmuBounds: (payload) => dispatch(setOperatorsDetailFmuBounds(payload)),
-    setOperatorsDetailAnalysis: (arg) => dispatch(setOperatorsDetailAnalysis(arg))
-  }), [dispatch]);
+  const operatorsDetail = useOperator();
+  const { state: operatorsDetailFmus, actions } = useFmusState();
+  const { fmus, fmu, activeLayers, activeInteractiveLayersIds, legendLayers } = useOperatorFmus(props.fmuId, operatorsDetailFmus);
 
   return (
     <OperatorsDetailFMUs

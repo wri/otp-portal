@@ -32,3 +32,16 @@ export function fetchCountriesWithGovDocuments(locale) {
     }
   }).then((data) => data.filter((c) => (c['required-gov-documents'] || []).length));
 }
+
+// The countries in the menus and forms, parsed; the gov documents mark those with a country page
+export function fetchCountryList(locale) {
+  return fetchApi('countries', {
+    locale,
+    params: {
+      include: 'required-gov-documents',
+      'fields[required-gov-documents]': 'id',
+      'page[size]': 2000,
+      sort: 'name'
+    }
+  }).then((data) => data.map(parseCountry));
+}

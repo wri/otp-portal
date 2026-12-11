@@ -1,11 +1,12 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { useRouter } from 'next/router';
 
 // Intl
 import { useIntl } from 'react-intl';
 
-// Redux
-import { getCountry, getCountryLinks, getCountryVPAs } from 'modules/countries-detail';
+import { settle } from 'services/fetch-api';
+import { fetchCountryDetail, fetchCountryLinks, fetchCountryVpas } from 'services/country-detail';
 
 // Components
 import Layout from 'components/layout/layout';
@@ -17,7 +18,7 @@ import CountriesDetailOverview from 'components/countries-detail/overview';
 import CountriesDetailDocumentation from 'components/countries-detail/documentation';
 import { useDownloadSession } from 'hooks/use-download-session';
 import useUser from 'hooks/use-user';
-import useCountry from 'hooks/countries-detail/use-country';
+import { CountryProvider, useCountryState } from 'hooks/countries-detail/use-country';
 
 const TABS_COUNTRIES_DETAIL = [
   {
@@ -30,10 +31,11 @@ const TABS_COUNTRIES_DETAIL = [
   }
 ];
 
-function CountriesDetail() {
+function CountriesDetail(props) {
   const router = useRouter();
   const intl = useIntl();
-  const { data: country, loading } = useCountry();
+  const countryState = useCountryState(props);
+  const { data: country, loading } = countryState;
   const id = router.query.id;
   const tab = router.query.tab || 'overview';
   const user = useUser();
@@ -61,6 +63,7 @@ function CountriesDetail() {
       />
 
       <Tabs
+        shallow
         href={{
           pathname: router.pathname,
           query: { id },
@@ -70,13 +73,15 @@ function CountriesDetail() {
         selected={tab}
       />
 
-      {tab === 'overview' && <CountriesDetailOverview />}
-      {tab === 'documentation' && <CountriesDetailDocumentation />}
+      <CountryProvider value={countryState}>
+        {tab === 'overview' && <CountriesDetailOverview />}
+        {tab === 'documentation' && <CountriesDetailDocumentation />}
+      </CountryProvider>
     </Layout>
   );
 }
 
-CountriesDetail.getInitialProps = async ({ query, asPath, store }) => {
+CountriesDetail.getInitialProps = async ({ query, asPath, language }) => {
   const { id, tab } = query;
 
   if (process.env.FEATURE_COUNTRY_PAGES !== 'true') {
@@ -87,19 +92,21 @@ CountriesDetail.getInitialProps = async ({ query, asPath, store }) => {
     return { redirectTo: `${asPath}/overview` };
   }
 
-  const { countriesDetail } = store.getState();
-  const requests = [];
+  // switching tabs hits the browser cache (services/fetch-api.js), not the API
+  const [country, links, vpas] = await Promise.all([
+    settle(fetchCountryDetail(id, language), {}),
+    settle(fetchCountryLinks(id, language), []),
+    settle(fetchCountryVpas(id, language), [])
+  ]);
 
-  if (countriesDetail.data.id !== id) {
-    requests.push(store.dispatch(getCountry(id)));
-    requests.push(store.dispatch(getCountryLinks(id)));
-    requests.push(store.dispatch(getCountryVPAs(id)));
-  }
-
-  await Promise.all(requests);
-
-  return {};
+  return { country, links, vpas };
 };
 
+// each { data, error }
+CountriesDetail.propTypes = {
+  country: PropTypes.object.isRequired,
+  links: PropTypes.object.isRequired,
+  vpas: PropTypes.object.isRequired
+};
 
 export default CountriesDetail;

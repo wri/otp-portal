@@ -34,7 +34,7 @@ describe('style layer ids', () => {
   });
 
   it('points every style layer at a source named after the layer', () => {
-    // modules/operators-ranking.js keys map interactions by `feature.layer.source`, and
+    // hooks/operators/use-ranking-state.js keys map interactions by `feature.layer.source`, and
     // pages/observations.js calls `map.getSource(source).getClusterLeaves(...)`
     const styleLayers = getStyleLayers({
       id: 'protected-areas',

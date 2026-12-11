@@ -1,8 +1,4 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { isEmpty } from 'utils/general';
-
-// Redux
-import { useDispatch, useSelector } from 'react-redux';
+import React, { useState, useMemo } from 'react';
 
 import { useRouter } from 'next/router';
 
@@ -18,45 +14,25 @@ import Filters from 'components/ui/database-filters';
 import DatabaseTable from 'components/database/table';
 import StaticTabs from 'components/ui/static-tabs';
 
-import useDeepCompareEffect from 'hooks/use-deep-compare-effect';
+import { fetchDatabaseFilterOptions } from 'services/documents-database';
+import useApi from 'hooks/use-api';
+import useUrlFilters from 'hooks/use-url-filters';
+import { DocumentsDatabaseProvider, useDocumentsDatabaseState } from 'hooks/database/use-documents-database';
 
-// Selectors
-
-// Modules
-import {
-  getDocumentsDatabase,
-  getFilters,
-  setFilters,
-  getDocumentsDatabaseUrl,
-} from 'modules/documents-database';
+const NO_OPTIONS = {};
 
 const DocumentsDatabasePage = (props) => {
   const router = useRouter();
   const intl = useIntl();
-  const dispatch = useDispatch();
-  const database = useSelector((state) => state.database);
-  const { data: filters, options: filterOptions } = database.filters;
+  const [filters, setFilters] = useUrlFilters();
+  const filterOptions = useApi(`database-filters:${intl.locale}`, () => fetchDatabaseFilterOptions(intl.locale));
   // only the options the other active filters still allow
   const narrowedOptions = useMemo(
-    () => narrowFilterOptions(filters, filterOptions, FILTER_RULES),
-    [filters, filterOptions]
+    () => narrowFilterOptions(filters, filterOptions.data || NO_OPTIONS, FILTER_RULES),
+    [filters, filterOptions.data]
   );
+  const database = useDocumentsDatabaseState(filters, intl.locale);
   const [tab, setTab] = useState(router.query.subtab || 'documentation-list');
-  const { page } = database;
-
-  useEffect(() => {
-    if (isEmpty(database.filters.options)) {
-      dispatch(getFilters());
-    }
-  }, []);
-
-  useDeepCompareEffect(() => {
-    dispatch(getDocumentsDatabase());
-  }, [filters, page]);
-
-  useEffect(() => {
-    dispatch(getDocumentsDatabaseUrl(router));
-  }, [router.asPath]);
 
   const triggerChangeTab = (tabValue) => {
     setTab(tabValue);
@@ -76,8 +52,8 @@ const DocumentsDatabasePage = (props) => {
       <Filters
         options={narrowedOptions}
         filters={filters}
-        setFilters={(filter) => dispatch(setFilters(filter))}
-        loading={database.filters.loading}
+        setFilters={setFilters}
+        loading={filterOptions.loading}
         filtersRefs={FILTERS_REFS}
       />
 
@@ -94,15 +70,12 @@ const DocumentsDatabasePage = (props) => {
         onChange={triggerChangeTab}
       />
 
-      <DatabaseTable />
+      <DocumentsDatabaseProvider value={database}>
+        <DatabaseTable />
+      </DocumentsDatabaseProvider>
     </Layout>
   );
 };
 
-
-DocumentsDatabasePage.getInitialProps = async ({ store, query }) => {
-  store.dispatch(getDocumentsDatabaseUrl({ query }));
-  return {};
-}
 
 export default DocumentsDatabasePage;

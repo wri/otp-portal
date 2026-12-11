@@ -6,7 +6,7 @@
  * that the generated ids and the baked-in opacity stay byte-for-byte what the rest of the app
  * already assumes:
  *
- * - the source id is always the layer id (redux keys map interactions by `feature.layer.source`)
+ * - the source id is always the layer id (the /operators page keys map interactions by `feature.layer.source`)
  * - the style layer id is `${layerId}-${type}-${index}` unless the render layer declares its own
  * - `${paintName}-opacity` is always set to `value * opacity * 0.99`
  */

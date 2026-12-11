@@ -1,6 +1,9 @@
-import { useSelector } from 'react-redux';
+import { fetchCountryList } from 'services/countries';
+import createResource from 'utils/create-resource';
 
-// { data, loading, error }; _app loads them on every page, signup on the server
+const countries = createResource(fetchCountryList);
+
+// { data, loading, error }, loaded by the first component that reads them
 export default function useCountries() {
-  return useSelector((state) => state.countries);
+  return countries.use();
 }

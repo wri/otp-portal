@@ -1,22 +1,19 @@
-import React, { Fragment, useEffect, useRef } from 'react';
+import React, { Fragment, useEffect, useMemo, useReducer, useRef } from 'react';
 import PropTypes from 'prop-types';
 import { debounce } from 'utils/general';
 import { useIntl } from 'react-intl';
 import { useRouter } from 'next/router';
-import { useDispatch, useSelector } from 'react-redux';
 
-import {
-  getOperatorsRanking,
-  setOperatorsMapLocation,
-  setOperatorsMapInteractions,
-  setOperatorsMapLayersActive,
-  setOperatorsMapLayersSettings,
-  setOperatorsSidebar,
-  setOperatorsUrl,
-  getOperatorsUrl,
-  getIntegratedAlertsMetadata
-} from 'modules/operators-ranking';
+import { fetchOperatorsRanking } from 'services/operators-ranking';
+import { fetchIntegratedAlertsSettings } from 'components/map/integrated-alerts-layer';
+import useApi from 'hooks/use-api';
 import useRankingMap from 'hooks/operators/use-ranking-map';
+import {
+  RankingProvider,
+  initRankingState,
+  rankingReducer,
+  setOperatorsUrl
+} from 'hooks/operators/use-ranking-state';
 import useUser from 'hooks/use-user';
 
 import modal from 'services/modal';
@@ -37,14 +34,24 @@ import OperatorsTable from 'components/operators/table';
 
 import { BASEMAP_LAYERS, getOtpCountriesLayerFilter } from 'constants/layers';
 
-function OperatorsPage({ language }) {
+const NO_OPERATORS = [];
+
+function OperatorsPage({ language, operators: serverOperators }) {
   const router = useRouter();
   const intl = useIntl();
-  const dispatch = useDispatch();
   const { isMobile } = useUser().userAgent;
-  const map = useSelector((state) => state.operatorsRanking.map);
-  const sidebar = useSelector((state) => state.operatorsRanking.sidebar);
-  const hasAlertsMetadata = useSelector((state) => !!state.operatorsRanking.layersSettings['integrated-alerts']);
+  const [state, dispatch] = useReducer(rankingReducer, { query: router.query, isMobile }, initRankingState);
+  const { map, sidebar } = state;
+
+  // phones get the page without the list and load it here
+  const lazyRanking = useApi(serverOperators ? null : `ranking:${intl.locale}`, () => fetchOperatorsRanking(intl.locale));
+  const operators = serverOperators || lazyRanking.data || NO_OPERATORS;
+  const operatorsLoading = !serverOperators && lazyRanking.loading;
+  const ranking = useMemo(
+    () => ({ state, dispatch, operators, operatorsLoading }),
+    [state, operators, operatorsLoading]
+  );
+
   const {
     activeCountries,
     activeLayers,
@@ -52,12 +59,12 @@ function OperatorsPage({ language }) {
     activeInteractiveLayersIds,
     popup,
     legendLayers
-  } = useRankingMap();
+  } = useRankingMap(state);
 
   // the location also goes into the URL, so a shared link opens the same view
   const updateMapLocation = (mapLocation) => {
-    dispatch(setOperatorsMapLocation(mapLocation));
-    dispatch(setOperatorsUrl(mapLocation));
+    dispatch({ type: 'map', payload: mapLocation });
+    setOperatorsUrl(mapLocation);
   };
   const mapRef = useRef(null);
 
@@ -69,16 +76,12 @@ function OperatorsPage({ language }) {
   };
 
   useEffect(() => {
-    // Set location
-    updateMapLocation(getOperatorsUrl(router));
-    if (!hasAlertsMetadata) {
-      dispatch(getIntegratedAlertsMetadata());
-    }
-
-    // lazy load on mobile
-    if (isMobile) {
-      dispatch(getOperatorsRanking());
-    }
+    // the state starts from the URL's location; this fills in the one it lacks
+    setOperatorsUrl(map);
+    fetchIntegratedAlertsSettings().then(
+      (settings) => dispatch({ type: 'integratedAlerts', payload: settings }),
+      console.error
+    );
 
     return () => {
       // Attribution listener cleanup
@@ -106,9 +109,9 @@ function OperatorsPage({ language }) {
     if (e.features && e.features.length && !element.classList?.contains('mapbox-prevent-click')) {
       const features = JSON.parse(JSON.stringify(e.features));
       const lngLat = JSON.parse(JSON.stringify(e.lngLat));
-      dispatch(setOperatorsMapInteractions({ features, lngLat }));
+      dispatch({ type: 'interactions', payload: { features, lngLat } });
     } else {
-      dispatch(setOperatorsMapInteractions({}));
+      dispatch({ type: 'interactions', payload: {} });
     }
   };
 
@@ -139,11 +142,13 @@ function OperatorsPage({ language }) {
           open={open}
           name={intl.formatMessage({ id: 'transparency_ranking' })}
           onToggle={(o) => {
-            dispatch(setOperatorsSidebar({ open: o }));
+            dispatch({ type: 'sidebar', payload: { open: o } });
           }}
         >
-          <OperatorsFilters />
-          <OperatorsTable />
+          <RankingProvider value={ranking}>
+            <OperatorsFilters />
+            <OperatorsTable />
+          </RankingProvider>
         </Sidebar>
 
         <div className="c-map-container -absolute" style={{ width: `calc(100% - ${open ? 800 : 50}px)`, left: open ? 800 : 50 }}>
@@ -173,7 +178,7 @@ function OperatorsPage({ language }) {
                   templateProps={{
                     layers: activeInteractiveLayers
                   }}
-                  onClose={() => dispatch(setOperatorsMapInteractions({}))}
+                  onClose={() => dispatch({ type: 'interactions', payload: {} })}
                 />
                 {/* LAYER MANAGER */}
                 <LayerManager
@@ -187,7 +192,7 @@ function OperatorsPage({ language }) {
           <Legend
             layerGroups={legendLayers}
             expanded={false}
-            setLayerSettings={(payload) => dispatch(setOperatorsMapLayersSettings(payload))}
+            setLayerSettings={(payload) => dispatch({ type: 'layerSettings', payload })}
           />
         </div>
       </div>
@@ -195,24 +200,20 @@ function OperatorsPage({ language }) {
   );
 }
 
-OperatorsPage.getInitialProps = async ({ store }) => {
-  const { operatorsRanking, user } = store.getState();
-  const { userAgent } = user;
-  const isMobile = userAgent.isMobile;
-  const requests = [];
+// Phones get the page without the ranking and load it in the browser
+OperatorsPage.getInitialProps = async ({ userAgent, language }) => {
+  if (userAgent.isMobile) return { operators: null };
 
-  if (!operatorsRanking.data.length && !isMobile) {
-    requests.push(store.dispatch(getOperatorsRanking()));
-  }
-  requests.push(store.dispatch(setOperatorsSidebar({ open: !userAgent.isMobile })));
-
-  await Promise.all(requests);
-
-  return {};
+  const operators = await fetchOperatorsRanking(language).catch((error) => {
+    console.error(error);
+    return [];
+  });
+  return { operators };
 };
 
 OperatorsPage.propTypes = {
-  language: PropTypes.string.isRequired
+  language: PropTypes.string.isRequired,
+  operators: PropTypes.array
 };
 
 export default OperatorsPage;

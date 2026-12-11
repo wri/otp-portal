@@ -1,14 +1,11 @@
 import { useCallback } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
 
-import { setFilters } from 'modules/operators-ranking';
+import useRankingState, { FILTER_OPTIONS } from 'hooks/operators/use-ranking-state';
 
 // The /operators sidebar filters: their values, their options, and a setter for one of them
 export default function useRankingFilters() {
-  const dispatch = useDispatch();
-  const filters = useSelector((state) => state.operatorsRanking.filters.data);
-  const options = useSelector((state) => state.operatorsRanking.filters.options);
-  const setFilter = useCallback((key, value) => dispatch(setFilters({ [key]: value })), [dispatch]);
+  const { state, dispatch } = useRankingState();
+  const setFilter = useCallback((key, value) => dispatch({ type: 'filter', payload: { [key]: value } }), [dispatch]);
 
-  return { filters, options, setFilter };
+  return { filters: state.filters, options: FILTER_OPTIONS, setFilter };
 }

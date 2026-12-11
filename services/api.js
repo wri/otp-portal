@@ -13,7 +13,7 @@ const getCsrfToken = (serverCookie) => {
 };
 
 // When a client-side request comes back 401 (e.g. the session cookie expired
-// while the user was browsing), the app's Redux user state is stale: the UI
+// while the user was browsing), the app's user state is stale: the UI
 // still thinks we're logged in but every API call fails. The host app registers
 // a handler here to reconcile that state (clear the user / reload).
 let unauthorizedHandler = null;

@@ -1,9 +1,9 @@
 import React from 'react';
+import PropTypes from 'prop-types';
 import { useRouter } from 'next/router';
 
-// Redux
-import { useSelector } from 'react-redux';
-import { getHowtos, getTools, getFAQs, getTutorials } from 'modules/help';
+import { settle } from 'services/fetch-api';
+import { fetchFaqs, fetchHowtos, fetchTools, fetchTutorials } from 'services/content';
 
 // Intl
 import { useIntl } from 'react-intl';
@@ -20,10 +20,9 @@ import HelpLegislationAndRegulations from 'components/help/legislation-and-regul
 import HelpFaqs from 'components/help/faqs';
 import HelpTutorials from 'components/help/tutorials';
 
-const HelpPage = () => {
+const HelpPage = ({ howtos, tools, faqs, tutorials }) => {
   const router = useRouter();
   const intl = useIntl();
-  const { howtos, tools, faqs, tutorials } = useSelector((state) => state.help);
   const tab = router.query.tab || 'overview';
 
   return (
@@ -37,6 +36,7 @@ const HelpPage = () => {
       />
 
       <Tabs
+        shallow
         href={{
           pathname: router.pathname,
           query: { },
@@ -90,21 +90,23 @@ const HelpPage = () => {
   );
 };
 
-HelpPage.getInitialProps = async ({ query, asPath, store }) => {
+// Every tab gets all sections: the overview tab shows a bit of each
+HelpPage.getInitialProps = async ({ query, asPath, language }) => {
   if (!query.tab) return { redirectTo: `${asPath}/overview` };
 
-  const { howtos, tools, faqs, tutorials } = store.getState().help;
+  const [howtos, tools, faqs, tutorials] = await Promise.all(
+    [fetchHowtos, fetchTools, fetchFaqs, fetchTutorials].map((load) => settle(load(language), []))
+  );
 
-  const requests = [];
+  return { howtos, tools, faqs, tutorials };
+};
 
-  if (!howtos.data.length) requests.push(store.dispatch(getHowtos()));
-  if (!tools.data.length) requests.push(store.dispatch(getTools()));
-  if (!faqs.data.length) requests.push(store.dispatch(getFAQs()));
-  if (!tutorials.data.length) requests.push(store.dispatch(getTutorials()));
-
-  await Promise.all(requests);
-
-  return {};
+// each { data, error }
+HelpPage.propTypes = {
+  howtos: PropTypes.object.isRequired,
+  tools: PropTypes.object.isRequired,
+  faqs: PropTypes.object.isRequired,
+  tutorials: PropTypes.object.isRequired
 };
 
 
