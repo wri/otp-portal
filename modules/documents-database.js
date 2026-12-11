@@ -1,51 +1,24 @@
 import { createSlice, isPending } from '@reduxjs/toolkit';
 
 // Utils
-import { encode, decode, parseObjectSelectOptions, getApiFiltersParams } from 'utils/general';
+import { encode, decode } from 'utils/general';
 import { setUrlParam } from 'utils/url';
-import { addApiCases, createApiThunk } from 'utils/redux-helpers';
+import { addApiCases, createServiceThunk } from 'utils/redux-helpers';
 import { registerReducer } from 'modules/registry';
-import { parseDatabaseDocument } from 'services/documents';
+import { fetchDatabaseDocuments, fetchDatabaseFilterOptions } from 'services/documents-database';
 
-export const getDocumentsDatabase = createApiThunk(
+// { data, pageCount }
+export const getDocumentsDatabase = createServiceThunk(
   'database/getDocumentsDatabase',
-  'operator-documents',
-  {
-    params: (_arg, { database }) => {
-       const includes = [
-        'operator',
-        'operator.country',
-        'fmu',
-        'operator-document-annexes',
-        'required-operator-document',
-        'required-operator-document.required-operator-document-group',
-      ];
-      const filters = database.filters.data;
-      const { page, pageSize } = database;
+  (_arg, { database, language }) => fetchDatabaseDocuments(
+    database.filters.data, database.page, database.pageSize, language
+  )
+);
 
-      return {
-        'page[number]': page + 1,
-        'page[size]': pageSize,
-        include: includes.join(','),
-        'fields[fmus]': 'name,forest-type',
-        'fields[operators]': 'name,slug,country,fa-id,is-active',
-        'fields[countries]': 'name,iso',
-        ...getApiFiltersParams(filters)
-      }
-    },
-    transformResponse: (data, response) => ({
-      data: data
-        .filter((doc) => !doc['required-operator-document']['contract-signature'])
-        .map(parseDatabaseDocument),
-      pageCount: response.meta['page-count']
-    })
-  }
-)
-
-export const getFilters = createApiThunk('database/getFilters', 'operator_document_filters_tree', {
-  requestOptions: { deserialize: false },
-  transformResponse: (data) => ({ options: parseObjectSelectOptions(data) })
-});
+export const getFilters = createServiceThunk(
+  'database/getFilters',
+  (_arg, { language }) => fetchDatabaseFilterOptions(language).then((options) => ({ options }))
+);
 
 const databaseSlice = createSlice({
   name: 'database',

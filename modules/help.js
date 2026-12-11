@@ -1,11 +1,17 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { addApiCases, createApiThunk, createNestedApiInitialState } from 'utils/redux-helpers';
+import { addApiCases, createServiceThunk, createNestedApiInitialState } from 'utils/redux-helpers';
+import { fetchFaqs, fetchHowtos, fetchTools, fetchTutorials } from 'services/content';
 import { registerReducer } from 'modules/registry';
 
-export const getHowtos = createApiThunk('help/getHowtos', 'how-tos');
-export const getTools = createApiThunk('help/getTools', 'tools');
-export const getFAQs = createApiThunk('help/getFAQs', 'faqs');
-export const getTutorials = createApiThunk('help/getTutorials', 'tutorials');
+const helpThunk = (typePrefix, fetch) => createServiceThunk(
+  typePrefix,
+  (_arg, { language }) => fetch(language).then((data) => ({ data }))
+);
+
+export const getHowtos = helpThunk('help/getHowtos', fetchHowtos);
+export const getTools = helpThunk('help/getTools', fetchTools);
+export const getFAQs = helpThunk('help/getFAQs', fetchFaqs);
+export const getTutorials = helpThunk('help/getTutorials', fetchTutorials);
 
 const initialState = createNestedApiInitialState(['howtos', 'tools', 'faqs', 'tutorials']);
 

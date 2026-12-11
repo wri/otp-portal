@@ -1,16 +1,11 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { addApiCases, createApiThunk, createApiInitialState } from 'utils/redux-helpers';
+import { addApiCases, createServiceThunk, createApiInitialState } from 'utils/redux-helpers';
+import { fetchOperatorList } from 'services/operator-lists';
 
-export const getOperators = createApiThunk('operators/getOperators', 'operators', {
-  params: {
-    include: 'country',
-    'page[size]': 3000,
-    'filter[country]': process.env.OTP_COUNTRIES_IDS,
-    'filter[fa]': true,
-    'fields[operators]': 'name,slug,country',
-    'fields[countries]': 'name',
-  }
-});
+export const getOperators = createServiceThunk(
+  'operators/getOperators',
+  (_arg, { language }) => fetchOperatorList(language).then((data) => ({ data }))
+);
 
 const operatorsSlice = createSlice({
   name: 'operators',

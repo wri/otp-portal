@@ -2,7 +2,6 @@
  * Redux Toolkit helper utilities to reduce boilerplate in API reducers
  */
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import { fetchApi } from 'services/fetch-api';
 
 /**
  * Creates standard API extra reducers for fetch operations
@@ -67,48 +66,6 @@ export function createMultipleApiExtraReducers(configs) {
       addApiCases(action, stateKey)(builder);
     });
   };
-}
-
-/**
- * Creates a simple API async thunk
- * @param {string} typePrefix - The action type prefix (e.g., 'help/getHowtos')
- * @param {string|Function} endpoint - The API endpoint or function that returns endpoint
- * @param {Object} options - Additional options
- */
-export function createApiThunk(typePrefix, endpoint, options = {}) {
-  const {
-    useLanguage = true,
-    auth = false,
-    requestOptions = {},
-    params = {},
-    // the response passed in only carries `meta`
-    transformResponse = (data, _response, _arg) => ({ data })
-  } = options;
-
-  return createAsyncThunk(
-    typePrefix,
-    async (arg, { getState, rejectWithValue }) => {
-      try {
-        const state = getState();
-        const finalEndpoint = typeof endpoint === 'function' ? endpoint(arg, state) : endpoint;
-        const finalParams = typeof params === 'function' ? params(arg, state) : params;
-
-        // Page data is public unless the thunk asks for `auth: true`; without that
-        // a logged-in user would get their own view of every list on the site.
-        const { data, meta } = await fetchApi(finalEndpoint, {
-          ...requestOptions,
-          locale: useLanguage ? state.language : undefined,
-          params: finalParams,
-          auth,
-          meta: true
-        });
-        return transformResponse(data, { meta }, arg);
-      } catch (err) {
-        console.error(err);
-        return rejectWithValue(err.message);
-      }
-    },
-  );
 }
 
 /**

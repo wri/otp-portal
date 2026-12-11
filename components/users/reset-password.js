@@ -4,7 +4,6 @@ import PropTypes from 'prop-types';
 // Intl
 import { useIntl } from 'react-intl';
 
-// Redux
 import { resetPassword, login } from 'services/user';
 import toast from 'services/toast';
 

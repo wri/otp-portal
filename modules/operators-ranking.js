@@ -1,12 +1,11 @@
 import { createSlice } from '@reduxjs/toolkit';
 import Router from 'next/router';
 
-import { addApiCases, createApiThunk, createApiInitialState } from 'utils/redux-helpers';
+import { addApiCases, createServiceThunk, createApiInitialState } from 'utils/redux-helpers';
 import { fetchIntegratedAlertsSettings, withIntegratedAlerts } from 'components/map/integrated-alerts-layer';
-import { groupBy } from 'utils/general';
 import { CERTIFICATIONS } from 'constants/fmu';
 import { registerReducer } from 'modules/registry';
-import { parseOperator } from 'services/operator-parsers';
+import { fetchOperatorsRanking } from 'services/operators-ranking';
 
 const COUNTRIES = [
   { label: 'Congo', value: 47, iso: 'COG' },
@@ -55,33 +54,10 @@ const initialState = {
   }
 };
 
-export const getOperatorsRanking = createApiThunk('operatorsRanking/getOperatorsRanking', 'operators', {
-  params: {
-    'page[size]': 3000,
-    include: 'fmus,country',
-    'filter[fa]': true,
-    'filter[country]': process.env.OTP_COUNTRIES_IDS,
-    'fields[fmus]': 'name,forest-type,certification-fsc,certification-olb,certification-pefc,certification-pbn,certification-pafc,certification-fsc-cw,certification-tlv,certification-ls',
-    'fields[countries]': 'name',
-    'fields[operators]': 'name,slug,obs-per-visit,percentage-valid-documents-all,score,country,fmus',
-  },
-  transformResponse: (data) => {
-    const groupByDocPercentage = groupBy(data.map(parseOperator), (o) => {
-      if (typeof o.percentageValidDocumentsAll !== 'number') return 0;
-      return o.percentageValidDocumentsAll;
-    });
-
-    const groupByDocPercentageKeys = Object.keys(groupByDocPercentage).sort().reverse();
-    const rankedData = groupByDocPercentageKeys.map((k, i) => {
-      return groupByDocPercentage[k].map(o => ({
-        ...o,
-        ranking: i
-      }));
-    }).flat();
-
-    return { data: rankedData };
-  }
-});
+export const getOperatorsRanking = createServiceThunk(
+  'operatorsRanking/getOperatorsRanking',
+  (_arg, { language }) => fetchOperatorsRanking(language).then((data) => ({ data }))
+);
 
 const operatorsRankingSlice = createSlice({
   name: 'operatorsRanking',
