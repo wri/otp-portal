@@ -14,7 +14,7 @@ import useOperatorObservations from 'hooks/operators-detail/use-operator-observa
 const TotalObservationsByOperatorByCategory = dynamic(() => import('components/operators-detail/observations/by-category'), { ssr: false });
 
 function OperatorsDetailOverview() {
-  const { address, website, details } = useOperator();
+  const { address, website, details } = useOperator().data;
   const operatorObservations = useOperatorObservations();
   const showOverview = address || website || details;
   const intl = useIntl();

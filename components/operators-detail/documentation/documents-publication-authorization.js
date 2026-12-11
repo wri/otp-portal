@@ -2,24 +2,20 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { isEmpty } from 'utils/general';
 
-// Redux
-import { useDispatch, useSelector } from 'react-redux';
 import { useIntl } from 'react-intl';
-
-import { getOperator, reloadOperatorDocumentation } from 'modules/operators-detail';
 
 // Components
 import DocCard from 'components/ui/doc-card';
 import DocCardUpload from 'components/operators-detail/documentation/doc-card-upload';
 
 import useUser from 'hooks/use-user';
-
-const NO_DOC = {};
+import { useReloadOperator } from 'hooks/operators-detail/use-operator';
+import { usePublicationAuthorization, useReloadOperatorDocumentation } from 'hooks/operators-detail/use-operator-documentation';
 
 function DocumentsPublicationAuthorization({ id }) {
-  const dispatch = useDispatch();
-  // no fallback inside the selector: a new {} each time would re-render on every dispatch
-  const doc = useSelector((state) => state.operatorsDetail.publicationAuthorization) || NO_DOC;
+  const doc = usePublicationAuthorization();
+  const reloadOperator = useReloadOperator();
+  const reloadDocumentation = useReloadOperatorDocumentation({ withPublicationAuthorization: true });
   const intl = useIntl();
   const user = useUser();
   const { status } = doc;
@@ -58,7 +54,7 @@ function DocumentsPublicationAuthorization({ id }) {
                   info: false,
                   annexes: false,
                 }}
-                onChange={() => dispatch(getOperator(id))}
+                onChange={reloadOperator}
               />
 
               <DocCardUpload
@@ -73,7 +69,7 @@ function DocumentsPublicationAuthorization({ id }) {
                   delete: true,
                   not_required: false,
                 }}
-                onChange={() => dispatch(reloadOperatorDocumentation(id, { publicationAuthorization: true }))}
+                onChange={reloadDocumentation}
               />
             </div>
           </div>

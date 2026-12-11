@@ -80,11 +80,11 @@ const operatorsDetailSlice = createSlice({
 
 // After a document change: the operator's completeness, its documents and the timeline all move.
 // The documents reload at the date they were shown for.
-export const reloadOperatorDocumentation = (id, { publicationAuthorization = false } = {}) => (dispatch, getState) => {
+export const reloadOperatorDocumentation = (id, { withPublicationAuthorization = false } = {}) => (dispatch, getState) => {
   dispatch(getOperator(id));
   dispatch(getOperatorDocumentation({ operatorId: id, date: getState().operatorsDetail.documentation.date }));
   dispatch(getOperatorTimeline(id));
-  if (publicationAuthorization) dispatch(getOperatorPublicationAuthorization(id));
+  if (withPublicationAuthorization) dispatch(getOperatorPublicationAuthorization(id));
 };
 
 registerReducer('operatorsDetail', operatorsDetailSlice.reducer);

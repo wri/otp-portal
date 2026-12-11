@@ -5,11 +5,6 @@ import Fuse from 'fuse.js';
 
 import { groupBy, removeDiacritics, sortBy } from 'utils/general';
 
-// Redux
-import { useDispatch } from 'react-redux';
-
-import { reloadOperatorDocumentation } from 'modules/operators-detail';
-
 // Components
 import DocCard from 'components/ui/doc-card';
 import DocCardUpload from 'components/operators-detail/documentation/doc-card-upload';
@@ -17,11 +12,11 @@ import DocumentStatusBar from 'components/operators-detail/documentation/documen
 import DocumentsByFMU from './documents-by-fmu';
 import ExpandableSection from 'components/ui/expandable-section';
 import useUser from 'hooks/use-user';
+import { useReloadOperatorDocumentation } from 'hooks/operators-detail/use-operator-documentation';
 
 function DocumentsByOperator({ groupedByCategory, searchText, id }) {
   const intl = useIntl();
-  const dispatch = useDispatch();
-  const reloadOperator = () => dispatch(reloadOperatorDocumentation(id));
+  const reloadOperator = useReloadOperatorDocumentation();
   const user = useUser();
 
   // Maximum amount of documents in a category, other bars will be proportional to it

@@ -10,7 +10,6 @@ import { HELPERS_DOC, getTodayDate } from 'utils/documentation';
 import { useIntl } from 'react-intl';
 
 // Redux
-import { useSelector } from 'react-redux';
 import {
   getOperator,
   getOperatorBySlug,
@@ -28,6 +27,7 @@ import StaticHeader from 'components/ui/static-header';
 import Tabs from 'components/ui/tabs';
 import Spinner from 'components/ui/spinner';
 import useUser from 'hooks/use-user';
+import useOperator from 'hooks/operators-detail/use-operator';
 
 const TABS_OPERATORS_DETAIL = [{
   label: 'overview',
@@ -107,17 +107,16 @@ const OperatorsDetailLayout = ({ children }) => {
   const router = useRouter();
   const intl = useIntl();
   const user = useUser();
-  const operatorsDetail = useSelector(state => state.operatorsDetail);
+  const { data: operator, loading } = useOperator();
 
   const getTabOptions = useMemo(() => {
-    const operatorsData = operatorsDetail.data;
-    const observationsCount = operatorsData.observations ? operatorsData.observations.filter(o => !o.hidden).length : 0;
+    const observationsCount = operator.observations ? operator.observations.filter(o => !o.hidden).length : 0;
 
     return TABS_OPERATORS_DETAIL.map((tab) => {
       let number;
       switch (tab.value) {
         case 'documentation': {
-          number = `${HELPERS_DOC.getPercentage(operatorsData)}%`;
+          number = `${HELPERS_DOC.getPercentage(operator)}%`;
           break;
         }
         case 'observations': {
@@ -126,39 +125,39 @@ const OperatorsDetailLayout = ({ children }) => {
         }
 
         default: {
-          const tabData = operatorsData[tab.value];
+          const tabData = operator[tab.value];
           number = tabData ? tabData.length : null;
         }
       }
 
       return {
         ...tab,
-        path: `/operators/${operatorsData.slug}/${tab.value}`,
+        path: `/operators/${operator.slug}/${tab.value}`,
         label: intl.formatMessage({ id: tab.label }),
         number,
       };
     });
-  }, [operatorsDetail.data, intl]);
+  }, [operator, intl]);
 
-  const id = operatorsDetail.data.id;
+  const id = operator.id;
   const slug = router.query.id;
   const tab = router.pathname.split("/").pop() || 'overview';
-  const logoPath = operatorsDetail.data.logo?.thumbnail
-    ? operatorsDetail.data.logo.thumbnail.url
+  const logoPath = operator.logo?.thumbnail
+    ? operator.logo.thumbnail.url
     : '';
   const logo = logoPath !== '/api/placeholder.png' ? logoPath : '';
 
   let subtitle = intl.formatMessage(
     { id: 'operator-detail.subtitle' },
     {
-      rank: operatorsDetail.data.countryDocRank,
-      rankCount: operatorsDetail.data.countryOperators,
-      country: operatorsDetail.data.country?.name
+      rank: operator.countryDocRank,
+      rankCount: operator.countryOperators,
+      country: operator.country?.name
     }
   );
 
   if (intl.locale === 'fr') {
-    const newPreposition = COUNTRIES_FRENCH_FIX[operatorsDetail.data.country?.iso];
+    const newPreposition = COUNTRIES_FRENCH_FIX[operator.country?.iso];
     if (newPreposition) {
       subtitle = subtitle.replace(/\sen\s/, ` ${newPreposition} `);
     }
@@ -166,13 +165,13 @@ const OperatorsDetailLayout = ({ children }) => {
 
   return (
     <Layout
-      title={operatorsDetail.data.name || '-'}
+      title={operator.name || '-'}
       description="Forest operator's name description..."
     >
-      <Spinner isLoading={operatorsDetail.loading} className="-fixed" />
+      <Spinner isLoading={loading} className="-fixed" />
 
       <StaticHeader
-        title={operatorsDetail.data.name || '-'}
+        title={operator.name || '-'}
         subtitle={subtitle}
         background="/static/images/static-header/bg-operator-detail.jpg"
         Component={

@@ -1,8 +1,12 @@
-import { useMemo } from 'react';
-import { useSelector } from 'react-redux';
+import { useCallback, useMemo } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 
+import { reloadOperatorDocumentation } from 'modules/operators-detail';
 import useDocumentationFilters from 'hooks/operators-detail/use-documentation-filters';
+import useOperator from 'hooks/operators-detail/use-operator';
 import { sortBy, uniqBy } from 'utils/general';
+
+const NO_DOC = {};
 
 // The FMUs the operator has documents for, which the FMU filter offers
 export function getHistoricFmus(documents) {
@@ -27,4 +31,21 @@ export default function useOperatorDocumentation() {
   const documents = useMemo(() => filterByFmu(data, fmu), [data, fmu]);
 
   return { documents, fmus, fmu, date, loadedDate, timeline };
+}
+
+// The operator's publication authorization document; {} unless loaded, which only happens for
+// users who can manage the operator
+export function usePublicationAuthorization() {
+  // no fallback inside the selector: a new {} each time would re-render on every dispatch
+  return useSelector((state) => state.operatorsDetail.publicationAuthorization) || NO_DOC;
+}
+
+// After a document change. The options are fixed here: the callback is handed to onChange props.
+export function useReloadOperatorDocumentation({ withPublicationAuthorization = false } = {}) {
+  const dispatch = useDispatch();
+  const { id } = useOperator().data;
+  return useCallback(
+    () => dispatch(reloadOperatorDocumentation(id, { withPublicationAuthorization })),
+    [dispatch, id, withPublicationAuthorization]
+  );
 }

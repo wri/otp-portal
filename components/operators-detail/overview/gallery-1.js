@@ -15,7 +15,7 @@ import useOperator from 'hooks/operators-detail/use-operator';
 import useOperatorObservations from 'hooks/operators-detail/use-operator-observations';
 
 function Gallery() {
-  const operator = useOperator();
+  const { data: operator } = useOperator();
   const operatorObservations = useOperatorObservations();
   const observations = operatorObservations.length || 0;
   const visits = HELPERS_OBS.getMonitorVisits(operatorObservations) || 0;

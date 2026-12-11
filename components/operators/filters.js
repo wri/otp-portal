@@ -5,9 +5,7 @@ import { sortBy } from 'utils/general';
 
 import modal from 'services/modal';
 
-// Redux
-import { useDispatch, useSelector } from 'react-redux';
-import { setFilters } from 'modules/operators-ranking';
+import useRankingFilters from 'hooks/operators/use-ranking-filters';
 
 // Intl
 import { useIntl } from 'react-intl';
@@ -74,21 +72,10 @@ const FILTERS_REFS = [
 ];
 
 const OperatorsFilters = ({ className = '' }) => {
-  const dispatch = useDispatch();
-  const filters = useSelector((state) => state.operatorsRanking.filters.data);
-  const options = useSelector((state) => state.operatorsRanking.filters.options);
+  const { filters, options, setFilter } = useRankingFilters();
   const intl = useIntl();
-  const setSelect = (opts, key) => {
-    const filter = {};
-    filter[key] = opts.map(opt => opt.value || opt);
-    dispatch(setFilters(filter));
-  };
-
-  const setSearch = (value, key) => {
-    const filter = {};
-    filter[key] = value;
-    dispatch(setFilters(filter));
-  };
+  const setSelect = (opts, key) => setFilter(key, opts.map(opt => opt.value || opt));
+  const setSearch = (value, key) => setFilter(key, value);
 
   const renderFiltersSelects = () => {
     return FILTERS_REFS.map((f) => {

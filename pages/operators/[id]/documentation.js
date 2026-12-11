@@ -17,7 +17,7 @@ import useOperatorDocumentation from 'hooks/operators-detail/use-operator-docume
 
 const OperatorsDetailDocumentationPage = () => {
   const dispatch = useDispatch();
-  const operator = useOperator();
+  const { data: operator } = useOperator();
   const { date, loadedDate } = useOperatorDocumentation();
   const user = useUser();
   useDownloadSession(user.isLoggedIn);

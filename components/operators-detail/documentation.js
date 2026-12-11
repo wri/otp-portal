@@ -23,7 +23,7 @@ import DocumentsHeaderFilter from 'components/operators-detail/documentation/doc
 function OperatorsDetailDocumentation() {
   const intl = useIntl();
   const user = useUser();
-  const operator = useOperator();
+  const { data: operator } = useOperator();
   const { documents, timeline } = useOperatorDocumentation();
   const { setDate, setFmuId } = useDocumentationFilters();
   const contractSigned = operator?.approved;
