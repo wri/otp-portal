@@ -1,26 +1,23 @@
 /* eslint-disable max-len */
 import React from 'react';
-import PropTypes from 'prop-types';
-
-import { sortBy } from 'utils/general';
 
 import Html from 'components/html';
 
 // Intl
 import { useIntl } from 'react-intl';
 
-function CountriesDetailOverview({ countriesDetail }) {
-  const intl = useIntl();
+import { useCountryOverview } from 'hooks/countries-detail/use-country';
 
-  const vpas = sortBy(countriesDetail.vpas.data, 'position');
-  const links = sortBy(countriesDetail.links.data, 'position');
+function CountriesDetailOverview() {
+  const intl = useIntl();
+  const { overview, vpas, links } = useCountryOverview();
 
   return (
     <div
       className="c-section"
     >
       <div className="l-container">
-        {countriesDetail.data.overview && <Html html={countriesDetail.data.overview} className="georgia" /> }
+        {overview && <Html html={overview} className="georgia" /> }
 
         {(vpas || []).length > 0 && (
           <article className="c-article">
@@ -73,9 +70,5 @@ function CountriesDetailOverview({ countriesDetail }) {
     </div>
   );
 }
-
-CountriesDetailOverview.propTypes = {
-  countriesDetail: PropTypes.object
-};
 
 export default CountriesDetailOverview;

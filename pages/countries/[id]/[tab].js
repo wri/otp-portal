@@ -1,13 +1,10 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useRouter } from 'next/router';
 
 // Intl
 import { useIntl } from 'react-intl';
 
-// Selectors
-
 // Redux
-import { useDispatch, useSelector } from 'react-redux';
 import { getCountry, getCountryLinks, getCountryVPAs } from 'modules/countries-detail';
 
 // Components
@@ -20,6 +17,7 @@ import CountriesDetailOverview from 'components/countries-detail/overview';
 import CountriesDetailDocumentation from 'components/countries-detail/documentation';
 import { useDownloadSession } from 'hooks/use-download-session';
 import useUser from 'hooks/use-user';
+import useCountry from 'hooks/countries-detail/use-country';
 
 const TABS_COUNTRIES_DETAIL = [
   {
@@ -32,24 +30,14 @@ const TABS_COUNTRIES_DETAIL = [
   }
 ];
 
-const NO_DOCUMENTS = [];
-
 function CountriesDetail() {
   const router = useRouter();
   const intl = useIntl();
-  const dispatch = useDispatch();
-  const countriesDetail = useSelector((state) => state.countriesDetail);
-  const countryDocumentation = countriesDetail.data.documents || NO_DOCUMENTS;
+  const { data: country, loading } = useCountry();
   const id = router.query.id;
   const tab = router.query.tab || 'overview';
   const user = useUser();
   useDownloadSession(user.isLoggedIn);
-
-  useEffect(() => {
-    if (id) {
-      dispatch(getCountry(id));
-    }
-  }, [id, dispatch]);
 
   const getTabOptions = () => {
     return TABS_COUNTRIES_DETAIL.map((tab) => {
@@ -62,13 +50,13 @@ function CountriesDetail() {
 
   return (
     <Layout
-      title={countriesDetail.data.name || '-'}
+      title={country.name || '-'}
       description="Country description..."
     >
-      <Spinner isLoading={countriesDetail.loading} className="-fixed" />
+      <Spinner isLoading={loading} className="-fixed" />
 
       <StaticHeader
-        title={countriesDetail.data.name || '-'}
+        title={country.name || '-'}
         background="/static/images/static-header/bg-operator-detail.jpg"
       />
 
@@ -82,15 +70,8 @@ function CountriesDetail() {
         selected={tab}
       />
 
-      {tab === 'overview' &&
-        <CountriesDetailOverview countriesDetail={countriesDetail} />
-      }
-      {tab === 'documentation' &&
-        <CountriesDetailDocumentation
-          vpaOverview={countriesDetail.data.vpaOverview}
-          countryDocumentation={countryDocumentation}
-        />
-      }
+      {tab === 'overview' && <CountriesDetailOverview />}
+      {tab === 'documentation' && <CountriesDetailDocumentation />}
     </Layout>
   );
 }

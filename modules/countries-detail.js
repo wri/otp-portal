@@ -58,7 +58,6 @@ const countriesDetailSlice = createSlice({
   name: 'countriesDetail',
   initialState: {
     ...createApiInitialState({}),
-    documentation: createApiInitialState({}),
     links: createApiInitialState([]),
     vpas: createApiInitialState([])
   },

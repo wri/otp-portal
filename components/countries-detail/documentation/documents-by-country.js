@@ -2,11 +2,6 @@ import React from "react";
 import PropTypes from "prop-types";
 import { sortBy } from "utils/general";
 
-// Redux
-import { useDispatch } from "react-redux";
-
-import { getCountry } from "modules/countries-detail";
-
 // Utils
 import { HELPERS_DOC } from "utils/documentation";
 
@@ -15,11 +10,12 @@ import CountryDocCard from "components/ui/country-doc-card";
 import CountryDocCardUpload from "components/ui/country-doc-card-upload";
 import ExpandableSection from "components/ui/expandable-section";
 import useUser from "hooks/use-user";
+import { useReloadCountry } from "hooks/countries-detail/use-country";
 
 const NO_DATA = [];
 
-function DocumentsByOperator(props) {
-  const dispatch = useDispatch();
+function DocumentsByCountry(props) {
+  const reloadCountry = useReloadCountry();
   const { data = NO_DATA, id } = props;
   const user = useUser();
 
@@ -33,7 +29,7 @@ function DocumentsByOperator(props) {
         {user.canManageCountry(id) && (
           <CountryDocCardUpload
             doc={card}
-            onChange={() => dispatch(getCountry(id))}
+            onChange={reloadCountry}
           />
         )}
       </div>
@@ -92,9 +88,9 @@ function DocumentsByOperator(props) {
   );
 }
 
-DocumentsByOperator.propTypes = {
+DocumentsByCountry.propTypes = {
   data: PropTypes.array,
   id: PropTypes.string,
 };
 
-export default DocumentsByOperator;
+export default DocumentsByCountry;
