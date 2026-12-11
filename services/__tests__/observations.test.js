@@ -34,7 +34,7 @@ describe('parseObservation', () => {
     expect(parseObservation(API_OBSERVATION)).toEqual({
       category: 'Forest management',
       country: 'Cameroon',
-      rawdate: new Date('2023-05-10T00:00:00Z'),
+      rawdate: '2023-05-10T00:00:00Z',
       date: 2023,
       details: 'Logging outside the FMU',
       evidence: [{ id: 'doc-1' }],
@@ -104,10 +104,10 @@ describe('parseObservation', () => {
 
 describe('HELPERS_OBS', () => {
   const data = [
-    { date: 2023, category: 'Forest management', subcategory: 'Illegal logging', level: 3, rawdate: new Date('2023-05-10T10:00:00Z') },
-    { date: 2023, category: 'Forest management', subcategory: 'Illegal logging', level: 1, rawdate: new Date('2023-05-10T15:00:00Z') },
-    { date: 2023, category: 'Labour', subcategory: 'Safety', level: 3, rawdate: new Date('2023-06-01T10:00:00Z') },
-    { date: 2022, category: 'Labour', subcategory: 'Safety', level: 0, rawdate: new Date('2022-01-01T10:00:00Z') }
+    { date: 2023, category: 'Forest management', subcategory: 'Illegal logging', level: 3, rawdate: '2023-05-10T10:00:00Z' },
+    { date: 2023, category: 'Forest management', subcategory: 'Illegal logging', level: 1, rawdate: '2023-05-10T15:00:00Z' },
+    { date: 2023, category: 'Labour', subcategory: 'Safety', level: 3, rawdate: '2023-06-01T10:00:00Z' },
+    { date: 2022, category: 'Labour', subcategory: 'Safety', level: 0, rawdate: '2022-01-01T10:00:00Z' }
   ];
 
   it('groups by year and category, optionally within a year', () => {
