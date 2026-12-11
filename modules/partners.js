@@ -1,11 +1,12 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { addApiCases, createApiThunk, createApiInitialState } from 'utils/redux-helpers';
+import { addApiCases, createServiceThunk, createApiInitialState } from 'utils/redux-helpers';
+import { fetchPartners } from 'services/content';
 import { registerReducer } from 'modules/registry';
 
-export const getPartners = createApiThunk('partners/getPartners', 'partners', {
-  useLanguage: false,
-  params: { 'page[size]': 2000 }
-});
+export const getPartners = createServiceThunk(
+  'partners/getPartners',
+  () => fetchPartners().then((data) => ({ data }))
+);
 
 const partnersSlice = createSlice({
   name: 'partners',

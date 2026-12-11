@@ -1,62 +1,21 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 // Utils
-import { encode, decode, parseObjectSelectOptions, getApiFiltersParams } from 'utils/general';
+import { encode, decode } from 'utils/general';
 import { setUrlParam } from 'utils/url';
-import { addApiCases, createApiThunk } from 'utils/redux-helpers';
+import { addApiCases, createServiceThunk } from 'utils/redux-helpers';
 import { registerReducer } from 'modules/registry';
-import { parseObservations } from 'services/observations';
+import { fetchObservationFilterOptions, fetchObservationList } from 'services/observations-list';
 
-const OBS_MAX_SIZE = 3000;
-const FRONTEND_FILTERS = {
-  hidden: [{ id: 'all', name: 'all' }]
-}
-
-export const getObservations = createApiThunk(
+export const getObservations = createServiceThunk(
   'observations/getObservations',
-  'observations',
-  {
-    params: (_arg, { observations }) => {
-      const filters = observations.filters.data;
-      const includes = [
-        'country',
-        'subcategory',
-        'subcategory.category',
-        'operator',
-        'severity',
-        'fmu',
-        'observation-report',
-        'observers',
-        'observation-documents',
-        'relevant-operators'
-      ];
+  (_arg, { observations, language }) => fetchObservationList(observations.filters.data, language)
+    .then((data) => ({ data }))
+);
 
-      return {
-        'page[size]': OBS_MAX_SIZE,
-        include: includes.join(','),
-        'fields[fmus]': 'name',
-        'fields[operators]': 'name,slug,operator-type,fa-id,is-active',
-        'fields[severities]': 'details,level',
-        'fields[subcategories]': 'name,category',
-        'fields[categories]': 'name',
-        'fields[countries]': 'iso,name',
-        'fields[observers]': 'name,observer-type,public-info,address,information-email,information-name,information-phone,data-email,data-name,data-phone',
-        'fields[observation-reports]': 'attachment,title,publication-date,mission-type',
-        'fields[observation-documents]': 'attachment,name',
-        ...getApiFiltersParams(filters)
-      };
-    },
-    transformResponse: (data) => ({ data: parseObservations(data) })
-  }
-)
-
-export const getFilters = createApiThunk(
+export const getFilters = createServiceThunk(
   'observations/getFilters',
-  'observation_filters_tree',
-  {
-    requestOptions: { deserialize: false },
-    transformResponse: (data) => ({ options: parseObjectSelectOptions({ ...data, ...FRONTEND_FILTERS }) })
-  }
+  (_arg, { language }) => fetchObservationFilterOptions(language).then((options) => ({ options }))
 );
 
 const observationsSlice = createSlice({

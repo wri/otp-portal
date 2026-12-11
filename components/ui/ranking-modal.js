@@ -1,8 +1,6 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 
-// Redux
-
 // Intl
 import { useIntl } from 'react-intl';
 

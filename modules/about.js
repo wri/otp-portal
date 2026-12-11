@@ -1,11 +1,12 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { addApiCases, createApiThunk, createApiInitialState } from 'utils/redux-helpers';
+import { addApiCases, createServiceThunk, createApiInitialState } from 'utils/redux-helpers';
+import { fetchAboutPage } from 'services/content';
 import { registerReducer } from 'modules/registry';
 
-export const getAbout = createApiThunk('about/getAbout', 'pages', {
-  params: { 'filter[slug]': 'about', include: 'sections' },
-  transformResponse: (data) => ({ data: data[0] || null })
-});
+export const getAbout = createServiceThunk(
+  'about/getAbout',
+  (_arg, { language }) => fetchAboutPage(language).then((data) => ({ data }))
+);
 
 const aboutSlice = createSlice({
   name: 'about',

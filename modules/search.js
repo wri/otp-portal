@@ -1,17 +1,12 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { addApiCases, createApiThunk, createNestedApiInitialState } from 'utils/redux-helpers';
+import { addApiCases, createServiceThunk, createNestedApiInitialState } from 'utils/redux-helpers';
+import { fetchSearchFmus } from 'services/operator-lists';
 
-// Fetched lazily on first search modal open; the API has no free-text filter
-// for FMUs, so they are indexed client-side like producers.
-export const getSearchFmus = createApiThunk('search/getSearchFmus', 'fmus', {
-  params: {
-    include: 'operator,country',
-    'filter[country]': process.env.OTP_COUNTRIES_IDS,
-    'fields[fmus]': 'name,operator,country',
-    'fields[operators]': 'name,slug',
-    'fields[countries]': 'name'
-  }
-});
+// Fetched lazily on first search modal open
+export const getSearchFmus = createServiceThunk(
+  'search/getSearchFmus',
+  (_arg, { language }) => fetchSearchFmus(language).then((data) => ({ data }))
+);
 
 const searchSlice = createSlice({
   name: 'search',
