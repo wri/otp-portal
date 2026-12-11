@@ -17,6 +17,7 @@ import {
   getIntegratedAlertsMetadata
 } from 'modules/operators-ranking';
 import useRankingMap from 'hooks/operators/use-ranking-map';
+import useUser from 'hooks/use-user';
 
 import modal from 'services/modal';
 
@@ -40,7 +41,7 @@ function OperatorsPage({ language }) {
   const router = useRouter();
   const intl = useIntl();
   const dispatch = useDispatch();
-  const isMobile = useSelector((state) => state.user.userAgent.isMobile);
+  const { isMobile } = useUser().userAgent;
   const map = useSelector((state) => state.operatorsRanking.map);
   const sidebar = useSelector((state) => state.operatorsRanking.sidebar);
   const hasAlertsMetadata = useSelector((state) => !!state.operatorsRanking.layersSettings['integrated-alerts']);

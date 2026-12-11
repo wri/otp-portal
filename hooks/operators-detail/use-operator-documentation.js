@@ -1,6 +1,7 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
+import { getReusableDocuments } from 'modules/document-reuse';
 import { reloadOperatorDocumentation } from 'modules/operators-detail';
 import useDocumentationFilters from 'hooks/operators-detail/use-documentation-filters';
 import useOperator from 'hooks/operators-detail/use-operator';
@@ -48,4 +49,18 @@ export function useReloadOperatorDocumentation({ withPublicationAuthorization = 
     () => dispatch(reloadOperatorDocumentation(id, { withPublicationAuthorization })),
     [dispatch, id, withPublicationAuthorization]
   );
+}
+
+// Documents of these operators that an upload can reuse instead of a new file, grouped by
+// operator and category (services/documents.js); fetched once per set of operators
+export function useReusableDocuments(operatorIds) {
+  const dispatch = useDispatch();
+  const data = useSelector((state) => state.documentReuse.data);
+  const loading = useSelector((state) => state.documentReuse.loading);
+
+  useEffect(() => {
+    if (operatorIds?.length) dispatch(getReusableDocuments(operatorIds));
+  }, [dispatch, operatorIds]);
+
+  return { data, loading };
 }

@@ -4,11 +4,9 @@ import PropTypes from 'prop-types';
 // Intl
 import { useIntl } from 'react-intl';
 
-// Redux
-import { useDispatch } from 'react-redux';
 import useCountries from 'hooks/use-countries';
 import useOperators from 'hooks/use-operators';
-import { saveUser } from 'modules/user';
+import { saveUser } from 'services/user';
 
 // Next components
 import Link from 'next/link';
@@ -29,7 +27,6 @@ import SubmitButton from '../form/SubmitButton';
 import { LOCALES } from 'constants/locales';
 
 const UserNewForm = (props) => {
-  const dispatch = useDispatch();
   const countries = useCountries();
   const operators = useOperators();
   const intl = useIntl();
@@ -53,7 +50,7 @@ const UserNewForm = (props) => {
     };
 
     // Save data
-    return dispatch(saveUser({ body }))
+    return saveUser({ body })
       .then(() => {
         logEvent('sign_up', { method: 'credentials' });
         if (props.onSubmit) props.onSubmit({ email: form.email });

@@ -1,12 +1,11 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
 import dayjs from 'dayjs';
-import { useDispatch, useSelector } from 'react-redux';
 import { useIntl } from 'react-intl';
 
 import Spinner from 'components/ui/spinner';
-import { getReusableDocuments } from 'modules/document-reuse';
+import { useReusableDocuments } from 'hooks/operators-detail/use-operator-documentation';
 import { removeDiacritics, sortBy } from 'utils/general';
 
 const STATUS_LABEL_ID = {
@@ -167,16 +166,8 @@ const DocModalSelectExisting = ({
   onSearchChange,
 }) => {
   const intl = useIntl();
-  const dispatch = useDispatch();
-  // grouped by operator and category already (services/documents.js)
-  const { data, loading } = useSelector((state) => state.documentReuse);
+  const { data, loading } = useReusableDocuments(operatorIds);
   const operators = useMemo(() => groupByOperator(data), [data]);
-
-  useEffect(() => {
-    if (operatorIds && operatorIds.length) {
-      dispatch(getReusableDocuments(operatorIds));
-    }
-  }, [dispatch, operatorIds]);
 
   const filtered = useMemo(
     () => filterTree(operators, search, excludeDocId),

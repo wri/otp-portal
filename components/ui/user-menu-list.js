@@ -1,11 +1,10 @@
 import React from 'react';
 import { useIntl } from 'react-intl';
-import { useDispatch } from 'react-redux';
 import Link from 'next/link';
 import { uniqBy } from 'utils/general';
 
 import Notifications from 'components/ui/notifications';
-import { logout } from 'modules/user';
+import { logout } from 'services/user';
 import modal from 'services/modal';
 import useUser from 'hooks/use-user';
 import useOperators from 'hooks/use-operators';
@@ -13,7 +12,6 @@ import useNotifications from 'hooks/use-notifications';
 
 const UserMenuList = ({ className, listItemClassName }) => {
   const intl = useIntl();
-  const dispatch = useDispatch();
   const { data: operators } = useOperators();
   const { data: notifications } = useNotifications();
   const user = useUser();
@@ -84,9 +82,7 @@ const UserMenuList = ({ className, listItemClassName }) => {
       )}
       <li className={listItemClassName}>
         <a
-          onClick={() => {
-            dispatch(logout());
-          }}
+          onClick={logout}
         >
           <span>{intl.formatMessage({ id: 'signout' })}</span>
         </a>

@@ -4,10 +4,9 @@ import PropTypes from 'prop-types';
 // Intl
 import { useIntl } from 'react-intl';
 
-// Redux
-import { useDispatch } from 'react-redux';
-import { updateUserProfile, login } from 'modules/user';
+import { updateUserProfile, login } from 'services/user';
 import toast from 'services/toast';
+import useUser from 'hooks/use-user';
 
 // Components
 import Form, { FormProvider } from 'components/form/Form';
@@ -20,7 +19,7 @@ import { LOCALES } from 'constants/locales';
 
 const UserEditForm = (props) => {
   const intl = useIntl();
-  const dispatch = useDispatch();
+  const { userId } = useUser();
   const { userProfile } = props;
   const isOrganizationAccount = userProfile.organizationAccount === true;
 
@@ -37,7 +36,7 @@ const UserEditForm = (props) => {
     }
     const updatingPassword = !!form.password && !!form.password.length;
 
-    return dispatch(updateUserProfile({ attributes }))
+    return updateUserProfile(userId, { attributes })
       .then(() => {
         if (!updatingPassword) return null;
 
