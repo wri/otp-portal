@@ -143,7 +143,15 @@ class API {
 
   async _handleResponse(response) {
     if (typeof response.json === 'function') {
-      const json = await response.json().catch(() => ({}));
+      // A success that says it is JSON must parse: a cut-off body would otherwise resolve as {},
+      // i.e. a list with no data, and the page reading it crashes. Empty bodies and other types
+      // (204, logout) still resolve as {}.
+      const contentType = response.headers?.get?.('content-type') || '';
+      const mustParse = response.ok && response.status !== 204 && /json/.test(contentType);
+      const json = await response.json().catch((error) => {
+        if (mustParse) throw error;
+        return {};
+      });
       if (response.ok) return json;
       throw new APIError(response, json);
     }
