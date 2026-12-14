@@ -19,7 +19,6 @@ import DatabaseTable from 'components/database/table';
 import StaticTabs from 'components/ui/static-tabs';
 
 import useDeepCompareEffect from 'hooks/use-deep-compare-effect';
-import usePrevious from 'hooks/use-previous';
 
 // Selectors
 
@@ -44,7 +43,6 @@ const DocumentsDatabasePage = (props) => {
   );
   const [tab, setTab] = useState(router.query.subtab || 'documentation-list');
   const { page } = database;
-  const previousPage = usePrevious(page);
 
   useEffect(() => {
     if (isEmpty(database.filters.options)) {
@@ -53,7 +51,7 @@ const DocumentsDatabasePage = (props) => {
   }, []);
 
   useDeepCompareEffect(() => {
-    dispatch(getDocumentsDatabase({ reload: page === previousPage })); // reloading if changing filters, page is the same
+    dispatch(getDocumentsDatabase());
   }, [filters, page]);
 
   useEffect(() => {

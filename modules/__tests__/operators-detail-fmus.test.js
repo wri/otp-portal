@@ -109,6 +109,8 @@ describe('setOperatorsDetailAnalysis', () => {
   beforeEach(() => {
     vi.stubEnv('RW_API', 'https://rw.example.org');
     vi.stubEnv('GFW_PROXY_API', 'https://gfw.example.org');
+    // services/gfw.js keeps a geostore per geometry object; a new one starts each test from none
+    FMU.geojson = { type: 'FeatureCollection', features: [] };
   });
 
   afterEach(() => {
@@ -220,6 +222,23 @@ describe('setOperatorsDetailAnalysis', () => {
     await createStore().dispatch(setOperatorsDetailAnalysis({ fmu, type: 'integrated-alerts' }));
 
     expect(requestedUrls(fetchMock).map((url) => url.pathname)).toEqual(['/geostore']);
+  });
+
+  it('registers the geometry once when both analyses start together', async () => {
+    const fetchMock = mockFetch({
+      '/geostore': jsonResponse({ data: { id: 'geo-1' } }),
+      'group_by=is__umd_tree_cover_gain': jsonResponse({ data: [{ area__ha: 12.5 }] }),
+      'group_by=umd_tree_cover_loss__year': jsonResponse({ data: [{ area__ha: 1 }] }),
+      '/dataset/gfw_integrated_alerts': jsonResponse({ data: [] })
+    });
+    const store = createStore();
+
+    await Promise.all([
+      store.dispatch(setOperatorsDetailAnalysis({ fmu: FMU, type: 'loss' })),
+      store.dispatch(setOperatorsDetailAnalysis({ fmu: FMU, type: 'integrated-alerts' }))
+    ]);
+
+    expect(requestedUrls(fetchMock).filter((url) => url.pathname === '/geostore')).toHaveLength(1);
   });
 
   it('marks integrated alerts as failed when the query fails', async () => {
