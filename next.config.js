@@ -52,6 +52,8 @@ const config = {
     defaultLocale: 'en'
   },
   compress: false, // NGINX will handle this with dynamic compression and better algorithms, static assets pre-compressed by script/compress-static (not all)
+  // no docs pointer for coding agents in AGENTS.md; with agentUpgrade off, next dev writes no AGENTS.md
+  agentRules: false,
   async redirects() {
     return [
       {
@@ -94,7 +96,9 @@ const config = {
     },
   },
   experimental: {
-    optimizePackageImports: ["modules"]
+    optimizePackageImports: ["modules"],
+    // no upgrade block in AGENTS.md for coding agents, and no upgrade menu pausing interactive builds
+    agentUpgrade: false
   },
   webpack(webpackConfig, { isServer }) {
     // Messages reach the browser precompiled (utils/translations.js), so it doesn't need the
