@@ -1,5 +1,15 @@
 import { fetchApi } from 'services/fetch-api';
 
+// A country in the lists; one with gov documents has a country page
+export function parseCountry(country) {
+  return {
+    id: country.id,
+    name: country.name,
+    iso: country.iso,
+    hasGovDocuments: (country['required-gov-documents'] || []).length > 0
+  };
+}
+
 // Active countries, e.g. to pick an operator's country when registering one
 export function fetchCountries(locale) {
   return fetchApi('countries', { locale });

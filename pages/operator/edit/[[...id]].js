@@ -67,14 +67,14 @@ const OperatorsEdit = ({ operatorId }) => {
 OperatorsEdit.getInitialProps = async ({ store, query }) => {
   const { user } = store.getState();
 
-  if (!user.operator_ids) {
+  if (!user.operatorIds) {
     return { redirectTo: '/' };
   }
 
-  if (query.id && !user.operator_ids.includes(Number(query.id))) {
+  if (query.id && !user.operatorIds.includes(Number(query.id))) {
     return { statusCode: 404 };
   }
-  const operatorId = Number(query.id) || user.operator_ids[0];
+  const operatorId = Number(query.id) || user.operatorIds[0];
   if (operatorId) {
     await store.dispatch(getUserOperator(operatorId));
   }

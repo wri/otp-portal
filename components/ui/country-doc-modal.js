@@ -18,7 +18,8 @@ import SubmitButton from 'components/form/SubmitButton';
 import Form, { FormProvider } from 'components/form/Form';
 import CancelButton from 'components/form/CancelButton';
 
-const DocModal = ({ startDate, endDate, link, value, units, docId, type, docType, title, url, onChange }) => {
+const DocModal = ({ doc, onChange }) => {
+  const { docId, docType, startDate, expireDate, link, value, units, type, title, url } = doc;
   const intl = useIntl();
   // The document already has content (a file, link or stats value) when we're
   // editing; when adding a new one we keep the submit button enabled.
@@ -28,12 +29,12 @@ const DocModal = ({ startDate, endDate, link, value, units, docId, type, docType
       startDate &&
       startDate !== '1970/01/01' &&
       startDate.replace(/\//g, '-'),
-    expireDate: endDate && endDate !== '1970/01/01' && endDate.replace(/\//g, '-'),
+    expireDate: expireDate && expireDate !== '1970/01/01' && expireDate.replace(/\//g, '-'),
     file: {},
     link,
     units,
     value
-  }), [startDate, endDate, link, value, units]);
+  }), [startDate, expireDate, link, value, units]);
 
 
   const getBody = (form) => {
@@ -219,16 +220,19 @@ const DocModal = ({ startDate, endDate, link, value, units, docId, type, docType
 };
 
 DocModal.propTypes = {
-  docId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-  startDate: PropTypes.string,
-  endDate: PropTypes.string,
-  link: PropTypes.string,
-  value: PropTypes.string,
-  units: PropTypes.string,
-  title: PropTypes.string,
-  url: PropTypes.string,
-  docType: PropTypes.string,
-  type: PropTypes.string,
+  // a parsed gov document, see parseGovDocument
+  doc: PropTypes.shape({
+    docId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    docType: PropTypes.string,
+    startDate: PropTypes.string,
+    expireDate: PropTypes.string,
+    link: PropTypes.string,
+    value: PropTypes.string,
+    units: PropTypes.string,
+    title: PropTypes.string,
+    url: PropTypes.string,
+    type: PropTypes.string
+  }).isRequired,
   onChange: PropTypes.func
 };
 

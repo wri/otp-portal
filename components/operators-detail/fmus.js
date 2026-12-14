@@ -16,13 +16,7 @@ import {
   setOperatorsDetailFmuBounds,
   setOperatorsDetailAnalysis
 } from 'modules/operators-detail-fmus';
-import {
-  getActiveLayers,
-  getActiveInteractiveLayersIds,
-  getLegendLayers,
-  getFMUs,
-  getFMU
-} from 'selectors/operators-detail/fmus';
+import useOperatorFmus, { ANALYSIS_TYPES } from 'hooks/operators-detail/use-operator-fmus';
 
 // Intl
 import { useIntl } from 'react-intl';
@@ -67,8 +61,7 @@ class OperatorsDetailFMUs extends React.Component {
     }
 
     if (fmu.id) {
-      this.props.setOperatorsDetailAnalysis({ fmu, type: 'loss' });
-      this.props.setOperatorsDetailAnalysis({ fmu, type: 'integrated-alerts' });
+      ANALYSIS_TYPES.forEach((type) => this.props.setOperatorsDetailAnalysis({ fmu, type }));
     }
   }
 
@@ -94,29 +87,20 @@ class OperatorsDetailFMUs extends React.Component {
     }
 
     if (fmu.id && fmu.id !== prevFmu.id) {
-      this.props.setOperatorsDetailAnalysis({ fmu, type: 'loss' });
-      this.props.setOperatorsDetailAnalysis({ fmu, type: 'integrated-alerts' });
+      ANALYSIS_TYPES.forEach((type) => this.props.setOperatorsDetailAnalysis({ fmu, type }));
     }
 
-    if (
-      fmu.id &&
-      fmu.loss &&
-      prevFmu.loss &&
-      (fmu.loss.startDate !== prevFmu.loss.startDate ||
-        fmu.loss.trimEndDate !== prevFmu.loss.trimEndDate)
-    ) {
-      this.props.setOperatorsDetailAnalysis({ fmu, type: 'loss' });
-    }
-
-    if (
-      fmu.id &&
-      fmu['integrated-alerts'] &&
-      prevFmu['integrated-alerts'] &&
-      (fmu['integrated-alerts'].startDate !== prevFmu['integrated-alerts'].startDate ||
-        fmu['integrated-alerts'].trimEndDate !== prevFmu['integrated-alerts'].trimEndDate)
-    ) {
-      this.props.setOperatorsDetailAnalysis({ fmu, type: 'integrated-alerts' });
-    }
+    // rerun an analysis when its date range changes
+    ANALYSIS_TYPES.forEach((type) => {
+      const range = fmu[type];
+      const prevRange = prevFmu[type];
+      if (
+        fmu.id && range && prevRange &&
+        (range.startDate !== prevRange.startDate || range.trimEndDate !== prevRange.trimEndDate)
+      ) {
+        this.props.setOperatorsDetailAnalysis({ fmu, type });
+      }
+    });
   }
 
   componentWillUnmount() {
@@ -225,7 +209,7 @@ class OperatorsDetailFMUs extends React.Component {
     });
 
     const certifications = CERTIFICATIONS.filter(
-      ({ value }) => fmu[`certification-${value}`]
+      ({ value }) => (fmu.certifications || []).includes(value)
     ).map((ct) => ct.label);
 
     // use loaded operator data to not have flickering message when more fmus data is still loading (fmus property)
@@ -392,16 +376,10 @@ const OperatorsDetailFMUsContainer = memo(function OperatorsDetailFMUsContainer(
   const intl = useIntl();
   const deviceInfo = useDeviceInfo();
   const dispatch = useDispatch();
-  // the selectors read intl and the URL's fmuId from their props argument
-  const selectorProps = { intl, fmuId: props.fmuId };
 
   const operatorsDetail = useSelector((state) => state.operatorsDetail);
   const operatorsDetailFmus = useSelector((state) => state.operatorsDetailFmus);
-  const fmus = useSelector((state) => getFMUs(state, selectorProps));
-  const fmu = useSelector((state) => getFMU(state, selectorProps));
-  const activeLayers = useSelector((state) => getActiveLayers(state, selectorProps));
-  const activeInteractiveLayersIds = useSelector((state) => getActiveInteractiveLayersIds(state, selectorProps));
-  const legendLayers = useSelector((state) => getLegendLayers(state, selectorProps));
+  const { fmus, fmu, activeLayers, activeInteractiveLayersIds, legendLayers } = useOperatorFmus(props.fmuId);
 
   const actions = useMemo(() => ({
     getIntegratedAlertsMetadata: () => dispatch(getIntegratedAlertsMetadata()),

@@ -1,9 +1,8 @@
 import React, { PureComponent } from 'react';
 import PropTypes from 'prop-types';
 import Link from 'next/link';
-import { useSelector } from 'react-redux';
 
-import { getOperatorSlug } from 'selectors/operators';
+import useOperatorSlug from 'hooks/use-operator-slug';
 
 // Intl
 import { injectIntl } from 'react-intl';
@@ -91,7 +90,7 @@ const FMUPopup = ({ layers, ...rest }) => {
   const { interactionConfig, data } = layers.find(l => l.id === 'fmus');
   const fmuData = data.data;
   // tile properties only carry the numeric operator id
-  const operatorId = useSelector((state) => fmuData.operator_id && getOperatorSlug(state, fmuData.operator_id));
+  const operatorId = useOperatorSlug(fmuData.operator_id);
 
   return (
     <IntlFMUTemplatePopup

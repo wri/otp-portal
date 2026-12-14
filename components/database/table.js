@@ -7,30 +7,34 @@ import Table from 'components/ui/table';
 import Spinner from 'components/ui/spinner';
 import Icon from 'components/ui/icon';
 
-// Redux and HOC
-import { useDispatch, useSelector } from 'react-redux';
 // Intl
 import { useIntl } from 'react-intl';
 
-import { getParsedTableDocuments } from 'selectors/database/database';
-import { setActiveColumns, setPage } from 'modules/documents-database';
+import useDocumentsDatabase from 'hooks/database/use-documents-database';
+
+// Translation keys of the column checkboxes, where they differ from the column id
+const COLUMN_LABEL_IDS = {
+  forestType: 'forest-type',
+  documentName: 'document-name',
+  legalCategory: 'legal-category',
+  startDate: 'start-date',
+  expireDate: 'expire-date',
+};
 
 function DatabaseTable() {
   const intl = useIntl();
-  const dispatch = useDispatch();
-  const database = useSelector((state) => state.database);
-  const parsedTableDocuments = useSelector(getParsedTableDocuments);
+  const { data, loading, columns, page, pageCount, setPage, setActiveColumns } = useDocumentsDatabase();
   const inputs = [
     'country',
     'operator',
-    'forest-type',
+    'forestType',
     'fmu',
-    'document-name',
+    'documentName',
     'document',
     'status',
-    'legal-category',
-    'start-date',
-    'expire-date',
+    'legalCategory',
+    'startDate',
+    'expireDate',
     'source',
     'reason',
     'annexes',
@@ -59,7 +63,7 @@ function DatabaseTable() {
       className: 'description',
       minWidth: 120,
       Cell: (attr) => {
-        const slug = attr.original['operator-slug'];
+        const slug = attr.original.operatorSlug;
 
         if (slug) {
           return <Link href={`/operators/${slug}/overview`}>{attr.value}</Link>;
@@ -74,7 +78,7 @@ function DatabaseTable() {
           {intl.formatMessage({ id: 'forest-type' })}
         </span>
       ),
-      accessor: 'forest-type',
+      accessor: 'forestType',
       className: 'description',
       minWidth: 150,
       Cell: (attr) => (attr.value && intl.formatMessage({
@@ -100,7 +104,7 @@ function DatabaseTable() {
           {intl.formatMessage({ id: 'document-name' })}
         </span>
       ),
-      accessor: 'document-name',
+      accessor: 'documentName',
       className: 'description',
       minWidth: 200,
     },
@@ -155,7 +159,7 @@ function DatabaseTable() {
           {intl.formatMessage({ id: 'category' })}
         </span>
       ),
-      accessor: 'legal-category',
+      accessor: 'legalCategory',
       headerClassName: '-a-left',
       className: 'description',
       minWidth: 120,
@@ -167,7 +171,7 @@ function DatabaseTable() {
           {intl.formatMessage({ id: 'doc.start_date' })}
         </span>
       ),
-      accessor: 'start-date',
+      accessor: 'startDate',
       minWidth: 150,
     },
     {
@@ -176,7 +180,7 @@ function DatabaseTable() {
           {intl.formatMessage({ id: 'doc.expiry_date' })}
         </span>
       ),
-      accessor: 'expire-date',
+      accessor: 'expireDate',
       minWidth: 150,
     },
     {
@@ -235,7 +239,7 @@ function DatabaseTable() {
   ];
 
   const tableOptions = inputs.map((column) => ({
-    label: intl.formatMessage({ id: column }),
+    label: intl.formatMessage({ id: COLUMN_LABEL_IDS[column] || column }),
     value: column,
   }));
 
@@ -247,13 +251,13 @@ function DatabaseTable() {
             id: 'select-table-content',
           })}
         </h2>
-        <Spinner isLoading={database.loading} />
+        <Spinner isLoading={loading} />
         <CheckboxGroup
           className="-inline"
           name="observations-columns"
-          onChange={(value) => dispatch(setActiveColumns(value))}
+          onChange={setActiveColumns}
           properties={{
-            default: database.columns,
+            default: columns,
             name: 'observations-columns',
           }}
           options={tableOptions}
@@ -261,21 +265,21 @@ function DatabaseTable() {
 
         <Table
           className="database-table -fit-to-page"
-          data={parsedTableDocuments}
+          data={data}
           options={{
             columns: columnHeaders.filter((header) =>
-              database.columns.includes(header.accessor)
+              columns.includes(header.accessor)
             ),
             pagination: true,
             manual: true,
             sortable: false,
             multiSort: false,
-            page: database.page,
+            page,
             pageSize: 30,
-            pages: database.pageCount,
-            loading: database.loading,
+            pages: pageCount,
+            loading,
             onFetchData: ((state) => {
-              dispatch(setPage(state.page));
+              setPage(state.page);
             }),
             previousText: '<',
             nextText: '>',

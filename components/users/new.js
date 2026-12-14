@@ -4,9 +4,9 @@ import PropTypes from 'prop-types';
 // Intl
 import { useIntl } from 'react-intl';
 
-// Redux
-import { useDispatch, useSelector } from 'react-redux';
-import { saveUser } from 'modules/user';
+import useCountries from 'hooks/use-countries';
+import useOperators from 'hooks/use-operators';
+import { saveUser } from 'services/user';
 
 // Next components
 import Link from 'next/link';
@@ -27,29 +27,30 @@ import SubmitButton from '../form/SubmitButton';
 import { LOCALES } from 'constants/locales';
 
 const UserNewForm = (props) => {
-  const dispatch = useDispatch();
-  const countries = useSelector((state) => state.countries);
-  const operators = useSelector((state) => state.operators);
+  const countries = useCountries();
+  const operators = useOperators();
   const intl = useIntl();
 
   const handleSubmit = ({ form }) => {
+    const isOrganization = form.accountType === 'organization';
+    // the register endpoint takes snake_case params
     const body = {
       user: {
-        ...form
+        email: form.email,
+        password: form.password,
+        password_confirmation: form.passwordConfirmation,
+        permissions_request: form.permissionsRequest,
+        country_id: form.countryId,
+        agree: form.agree,
+        locale: form.locale,
+        organization_account: form.permissionsRequest === 'operator' && isOrganization,
+        ...(form.permissionsRequest !== 'government' && { operator_id: form.operatorId }),
+        ...(!isOrganization && { first_name: form.firstName, last_name: form.lastName }),
       }
     };
-    if (form.permissions_request === 'government') {
-      delete body.user.operator_id;
-    }
-    body.user.organization_account = form.permissions_request === 'operator' && form.account_type === 'organization';
-    if (form.account_type === 'organization') {
-      delete body.user.first_name;
-      delete body.user.last_name;
-    }
-    delete body.user.account_type;
 
     // Save data
-    return dispatch(saveUser({ body }))
+    return saveUser({ body })
       .then(() => {
         logEvent('sign_up', { method: 'credentials' });
         if (props.onSubmit) props.onSubmit({ email: form.email });
@@ -67,15 +68,15 @@ const UserNewForm = (props) => {
   );
 
   const formInitialState = {
-    first_name: '',
-    last_name: '',
+    firstName: '',
+    lastName: '',
     email: '',
-    operator_id: '',
-    country_id: '',
+    operatorId: '',
+    countryId: '',
     password: '',
-    password_confirmation: '',
-    permissions_request: 'operator',
-    account_type: 'personal',
+    passwordConfirmation: '',
+    permissionsRequest: 'operator',
+    accountType: 'personal',
     agree: false,
     locale: intl.locale
   }
@@ -97,7 +98,7 @@ const UserNewForm = (props) => {
                   ]}
                   hint={intl.formatMessage({ id: 'signup.user.form.field.permissions_request.hint' })}
                   properties={{
-                    name: 'permissions_request',
+                    name: 'permissionsRequest',
                     label: intl.formatMessage({ id: 'signup.user.form.field.permissions_request' }),
                     required: true,
                   }}
@@ -111,10 +112,10 @@ const UserNewForm = (props) => {
                   className="-fluid"
                   options={HELPERS_REGISTER.mapToSelectOptions(countries.data)}
                   properties={{
-                    name: 'country_id',
+                    name: 'countryId',
                     label: intl.formatMessage({ id: 'signup.user.form.field.country' }),
                     required: true,
-                    instanceId: 'select.country_id',
+                    instanceId: 'select.countryId',
                     placeholder: intl.formatMessage({ id: 'select.placeholder' })
                   }}
                 >
@@ -122,18 +123,18 @@ const UserNewForm = (props) => {
                 </Field>
 
                 {/* Operators */}
-                {form.permissions_request === 'operator' && form.country_id && (
+                {form.permissionsRequest === 'operator' && form.countryId && (
                   <>
                     <Field
                       validations={['required']}
                       className="-fluid"
                       hint={registerNewProducerHint}
-                      options={HELPERS_REGISTER.mapToSelectOptions(operators.data.filter(o => o.country && o.country.id === form.country_id))}
+                      options={HELPERS_REGISTER.mapToSelectOptions(operators.data.filter(o => o.country && o.country.id === form.countryId))}
                       properties={{
-                        name: 'operator_id',
+                        name: 'operatorId',
                         label: intl.formatMessage({ id: 'signup.user.form.field.producer' }),
                         required: true,
-                        instanceId: 'select.operator_id',
+                        instanceId: 'select.operatorId',
                         placeholder: intl.formatMessage({ id: 'select.placeholder' })
                       }}
                     >
@@ -163,7 +164,7 @@ const UserNewForm = (props) => {
                   {Input}
                 </Field>
 
-                {form.permissions_request === 'operator' && (
+                {form.permissionsRequest === 'operator' && (
                   <Field
                     validations={['required']}
                     className="-fluid"
@@ -172,7 +173,7 @@ const UserNewForm = (props) => {
                       { label: intl.formatMessage({ id: 'signup.user.form.organization_email', defaultMessage: 'A generic organization e-mail address (for e.g., info@wri.org)' }), value: 'organization' }
                     ]}
                     properties={{
-                      name: 'account_type',
+                      name: 'accountType',
                       label: intl.formatMessage({ id: 'signup.user.form.field.account_type', defaultMessage: 'Please specify if your email address is' }),
                       required: true,
                     }}
@@ -181,13 +182,13 @@ const UserNewForm = (props) => {
                   </Field>
                 )}
 
-                {(form.account_type === 'personal' || form.permissions_request === 'government') && (
+                {(form.accountType === 'personal' || form.permissionsRequest === 'government') && (
                   <>
                     <Field
                       validations={['required']}
                       className="-fluid"
                       properties={{
-                        name: 'first_name',
+                        name: 'firstName',
                         label: intl.formatMessage({ id: 'signup.user.form.field.first_name' }),
                         required: true
                       }}
@@ -199,7 +200,7 @@ const UserNewForm = (props) => {
                       validations={['required']}
                       className="-fluid"
                       properties={{
-                        name: 'last_name',
+                        name: 'lastName',
                         label: intl.formatMessage({ id: 'signup.user.form.field.last_name' }),
                         required: true
                       }}
@@ -262,7 +263,7 @@ const UserNewForm = (props) => {
                   ]}
                   className="-fluid"
                   properties={{
-                    name: 'password_confirmation',
+                    name: 'passwordConfirmation',
                     autoComplete: 'new-password',
                     label: intl.formatMessage({ id: 'signup.user.form.field.password_confirmation' }),
                     type: 'password',

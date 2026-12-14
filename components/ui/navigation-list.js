@@ -1,6 +1,6 @@
 import React from 'react';
 import { useRouter } from 'next/router';
-import { useSelector } from 'react-redux';
+import useCountries from 'hooks/use-countries';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
 
@@ -16,7 +16,7 @@ import { useIntl } from 'react-intl';
 
 function NavigationList({ footer = false, className }) {
   const intl = useIntl();
-  const countries = useSelector((state) => state.countries);
+  const countries = useCountries();
   const router = useRouter();
 
   const setActive = (pathname) => {
@@ -26,7 +26,7 @@ function NavigationList({ footer = false, className }) {
       '-active': pathname.includes(router.pathname),
     });
   }
-  const navCountries = (countries.data || []).filter(c => (c['required-gov-documents'] || []).length);
+  const navCountries = (countries.data || []).filter(c => c.hasGovDocuments);
 
   const elements = [
     footer && LanguageDropdown,

@@ -10,7 +10,7 @@ import Accordion from 'components/ui/accordion';
 import Table from 'components/ui/table';
 import CheckboxGroup from 'components/form/CheckboxGroup';
 
-import { getColumnHeaders } from 'constants/observations-column-headers';
+import { getColumnHeaders, getColumnLabelId } from 'constants/observations-column-headers';
 
 const MapSubComponent = dynamic(() => import('components/ui/map-sub-component'), { ssr: false });
 
@@ -21,25 +21,20 @@ const OBSERVATION_TABLE_COLUMNS = [
   'level',
   'report',
   'evidence',
-  'litigation-status',
+  'litigationStatus',
   'location',
-  'observer-organizations',
-  'mission-type',
-  'operator-type',
-  'relevant-operators',
+  'observerOrganizations',
+  'missionType',
+  'operatorType',
+  'relevantOperators',
 ];
-
-const LABEL_IDS = {
-  level: 'severity',
-  observation: 'detail',
-};
 
 const IllegalityTable = ({ data, columns, onChangeColumns, language }) => {
   const intl = useIntl();
 
   const columnHeaders = getColumnHeaders(intl);
   const tableOptions = OBSERVATION_TABLE_COLUMNS.map((column) => ({
-    label: intl.formatMessage({ id: LABEL_IDS[column] || column }),
+    label: intl.formatMessage({ id: getColumnLabelId(column) }),
     value: column,
   }));
 

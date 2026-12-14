@@ -2,7 +2,7 @@ import { useSelector } from "react-redux";
 
 export default function useUser() {
   const user = useSelector((state) => state.user);
-  const isLoggedIn = !!user.user_id;
+  const isLoggedIn = !!user.userId;
   const isAdmin = isLoggedIn && user.role === 'admin';
   const isOperator = isLoggedIn && user.role === 'operator';
   const isHolding = isLoggedIn && user.role === 'holding';
@@ -15,7 +15,7 @@ export default function useUser() {
     isHolding,
     isGovernment,
     isLoggedIn,
-    canManageOperator: (operatorId) => isAdmin || ((isOperator || isHolding) && (user.operator_ids || []).includes(Number(operatorId))),
+    canManageOperator: (operatorId) => isAdmin || ((isOperator || isHolding) && (user.operatorIds || []).includes(Number(operatorId))),
     canManageCountry: (countryId) => isAdmin || (isGovernment && Number(user.country) === Number(countryId))
   };
 }

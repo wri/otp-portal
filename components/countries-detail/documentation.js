@@ -1,33 +1,29 @@
-import React from 'react';
-import PropTypes from 'prop-types';
+import React, { useMemo } from 'react';
 import { useRouter } from 'next/router';
-
-// Utils
-import { HELPERS_DOC } from 'utils/documentation';
 
 // Components
 import DocumentsByCountry from 'components/countries-detail/documentation/documents-by-country';
 import Html from 'components/html';
 
-function OperatorsDetailDocumentation ({ countryDocumentation, vpaOverview }) {
+import useCountry from 'hooks/countries-detail/use-country';
+
+const NO_DOCUMENTS = [];
+
+function CountriesDetailDocumentation() {
   const router = useRouter();
-  const groupedByType = HELPERS_DOC.getGroupedByType(countryDocumentation);
+  const { vpaOverview, documents = NO_DOCUMENTS } = useCountry().data;
+  const govDocuments = useMemo(() => documents.filter((doc) => doc.type === 'gov-documents'), [documents]);
 
   return (
     <div>
       <div className="c-section">
         <div className="l-container">
           {vpaOverview && <Html html={vpaOverview} className="georgia" /> }
-          <DocumentsByCountry data={groupedByType['gov-documents']} id={router.query.id} />
+          <DocumentsByCountry data={govDocuments} id={router.query.id} />
         </div>
       </div>
     </div>
   );
 }
 
-OperatorsDetailDocumentation.propTypes = {
-  countryDocumentation: PropTypes.array,
-  vpaOverview: PropTypes.string
-};
-
-export default OperatorsDetailDocumentation;
+export default CountriesDetailDocumentation;

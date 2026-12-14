@@ -1,12 +1,11 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
 import dayjs from 'dayjs';
-import { useDispatch, useSelector } from 'react-redux';
 import { useIntl } from 'react-intl';
 
 import Spinner from 'components/ui/spinner';
-import { getReusableDocuments } from 'modules/document-reuse';
+import { useReusableDocuments } from 'hooks/operators-detail/use-operator-documentation';
 import { removeDiacritics, sortBy } from 'utils/general';
 
 const STATUS_LABEL_ID = {
@@ -85,7 +84,7 @@ function groupByOperator(docs) {
       status: doc.status,
       url: doc.url,
       startDate: doc.startDate,
-      endDate: doc.endDate,
+      expireDate: doc.expireDate,
       position: doc.position ?? 0,
       annexes: sortBy(
         (doc.annexes || []).map((a) => ({
@@ -93,8 +92,8 @@ function groupByOperator(docs) {
           name: a.name,
           status: a.status,
           url: a.attachment?.url,
-          startDate: formatDate(a['start-date']),
-          endDate: formatDate(a['expire-date']),
+          startDate: formatDate(a.startDate),
+          expireDate: formatDate(a.expireDate),
         })),
         (a) => (a.name || '').toLowerCase()
       ),
@@ -167,16 +166,8 @@ const DocModalSelectExisting = ({
   onSearchChange,
 }) => {
   const intl = useIntl();
-  const dispatch = useDispatch();
-  // grouped by operator and category already (services/documents.js)
-  const { data, loading } = useSelector((state) => state.documentReuse);
+  const { data, loading } = useReusableDocuments(operatorIds);
   const operators = useMemo(() => groupByOperator(data), [data]);
-
-  useEffect(() => {
-    if (operatorIds && operatorIds.length) {
-      dispatch(getReusableDocuments(operatorIds));
-    }
-  }, [dispatch, operatorIds]);
 
   const filtered = useMemo(
     () => filterTree(operators, search, excludeDocId),
@@ -198,7 +189,7 @@ const DocModalSelectExisting = ({
       operatorName: op.operatorName,
       categoryName: cat.categoryName,
       startDate: doc.startDate,
-      endDate: doc.endDate,
+      expireDate: doc.expireDate,
     });
   };
 
@@ -213,7 +204,7 @@ const DocModalSelectExisting = ({
       categoryName: cat.categoryName,
       parentTitle: doc.title,
       startDate: annex.startDate,
-      endDate: annex.endDate,
+      expireDate: annex.expireDate,
     });
   };
 

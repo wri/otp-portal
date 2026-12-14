@@ -25,7 +25,8 @@ function formatStatValue(value) {
   return new Intl.NumberFormat().format(value);
 }
 
-const CountryDocCard = ({ docType, status, title, explanation, startDate, endDate, units, value, url }) => {
+const CountryDocCard = ({ doc }) => {
+  const { docType, status, title, explanation, startDate, expireDate, units, value, url } = doc;
   const intl = useIntl();
   const triggerDocInfo = () => {
     modal.toggleModal(true, {
@@ -67,13 +68,13 @@ const CountryDocCard = ({ docType, status, title, explanation, startDate, endDat
       {status !== 'doc_not_provided' &&
         <div>
           <header className="doc-card-header">
-            {endDate && startDate !== endDate &&
+            {expireDate && startDate !== expireDate &&
               <div className="doc-card-date">
                 <span>
                   {intl.formatMessage({ id: 'expiration' })}:
                 </span>
                 <span className="-date">
-                  {intl.formatDate(endDate, {
+                  {intl.formatDate(expireDate, {
                     day: '2-digit',
                     month: '2-digit',
                     year: 'numeric'
@@ -131,15 +132,18 @@ const CountryDocCard = ({ docType, status, title, explanation, startDate, endDat
 };
 
 CountryDocCard.propTypes = {
-  docType: PropTypes.string,
-  status: PropTypes.string,
-  title: PropTypes.string,
-  explanation: PropTypes.string,
-  startDate: PropTypes.string,
-  endDate: PropTypes.string,
-  units: PropTypes.string,
-  value: PropTypes.number,
-  url: PropTypes.string
+  // a parsed gov document, see parseGovDocument
+  doc: PropTypes.shape({
+    docType: PropTypes.string,
+    status: PropTypes.string,
+    title: PropTypes.string,
+    explanation: PropTypes.string,
+    startDate: PropTypes.string,
+    expireDate: PropTypes.string,
+    units: PropTypes.string,
+    value: PropTypes.string,
+    url: PropTypes.string
+  }).isRequired
 };
 
 export default CountryDocCard;

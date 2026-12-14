@@ -1,8 +1,11 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { addApiCases, createApiThunk, createApiInitialState } from 'utils/redux-helpers';
-import { dismissNotification } from 'services/notifications';
+import { dismissNotification, parseNotification } from 'services/notifications';
 
-export const getNotifications = createApiThunk('notifications/getNotifications', 'notifications', { auth: true });
+export const getNotifications = createApiThunk('notifications/getNotifications', 'notifications', {
+  auth: true,
+  transformResponse: (data) => ({ data: data.map(parseNotification) })
+});
 
 const notificationsSlice = createSlice({
   name: 'notifications',

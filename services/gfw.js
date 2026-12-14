@@ -43,12 +43,21 @@ const fetchJson = (url, options = {}) => fetch(url, {
   throw new Error(response.statusText);
 });
 
+// An FMU's analyses start together and would each register its geometry: they share one request
+// per geometry object. A failed one is dropped, so the next attempt asks again.
+const geostores = new WeakMap();
+
 // Resolves with the geostore ({ id, ... }) that the analysis endpoints take for this geometry
 export function createGeostore(geojson) {
-  return fetchJson(`${process.env.RW_API}/geostore`, {
-    method: 'POST',
-    body: JSON.stringify({ geojson })
-  }).then(({ data }) => data);
+  if (!geostores.has(geojson)) {
+    const pending = fetchJson(`${process.env.RW_API}/geostore`, {
+      method: 'POST',
+      body: JSON.stringify({ geojson })
+    }).then(({ data }) => data);
+    pending.catch(() => geostores.delete(geojson));
+    geostores.set(geojson, pending);
+  }
+  return geostores.get(geojson);
 }
 
 const ZONAL_ANALYSIS = {

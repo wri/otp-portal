@@ -20,18 +20,18 @@ describe('getTodayDate', () => {
 describe('HELPERS_DOC.getPercentage', () => {
   it('prefers the percentage of all documents', () => {
     expect(HELPERS_DOC.getPercentage({
-      'percentage-valid-documents-all': 0.4567,
-      'percentage-valid-documents': 0.9
+      percentageValidDocumentsAll: 0.4567,
+      percentageValidDocuments: 0.9
     })).toBe('45.67');
   });
 
   it('falls back to the percentage of valid documents and drops trailing zeros', () => {
-    expect(HELPERS_DOC.getPercentage({ 'percentage-valid-documents': 0.5 })).toBe('50');
+    expect(HELPERS_DOC.getPercentage({ percentageValidDocuments: 0.5 })).toBe('50');
   });
 
   it('is 0 without percentages', () => {
     expect(HELPERS_DOC.getPercentage({})).toBe(0);
-    expect(HELPERS_DOC.getPercentage({ 'percentage-valid-documents-all': 0 })).toBe(0);
+    expect(HELPERS_DOC.getPercentage({ percentageValidDocumentsAll: 0 })).toBe(0);
   });
 });
 
@@ -44,8 +44,7 @@ describe('HELPERS_DOC grouping', () => {
   ];
   const ids = (group) => Object.fromEntries(Object.entries(group).map(([k, v]) => [k, v.map((d) => d.id)]));
 
-  it('groups by type and status', () => {
-    expect(ids(HELPERS_DOC.getGroupedByType(docs))).toEqual({ operator: [1, 4], fmu: [2, 3] });
+  it('groups by status', () => {
     expect(ids(HELPERS_DOC.getGroupedByStatus(docs))).toEqual({ doc_valid: [1, 2], doc_expired: [3], doc_not_provided: [4] });
   });
 

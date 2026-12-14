@@ -94,11 +94,29 @@ function getLocation(obs = {}) {
   return {};
 }
 
+// An observer organization, with the contacts the observer info modal shows
+function parseObserver(observer) {
+  return {
+    id: observer.id,
+    name: observer.name,
+    observerType: observer['observer-type'],
+    publicInfo: observer['public-info'],
+    address: observer.address,
+    informationName: observer['information-name'],
+    informationEmail: observer['information-email'],
+    informationPhone: observer['information-phone'],
+    dataName: observer['data-name'],
+    dataEmail: observer['data-email'],
+    dataPhone: observer['data-phone'],
+  };
+}
+
 function parseObservations(data) {
   return data.map(parseObservation);
 }
 
 function parseObservation(obs) {
+  const publicationDate = obs['observation-report'] && obs['observation-report']['publication-date'];
   const evidence =
     obs['evidence-type'] !== 'Evidence presented in the report'
       ? obs['observation-documents']
@@ -107,35 +125,36 @@ function parseObservation(obs) {
   return {
     category: obs?.subcategory?.category?.name || '',
     country: obs.country?.name || '',
-    rawdate: new Date(obs['observation-report'] && obs['observation-report']['publication-date']),
+    // the API's string, not a Date: parsed observations are kept in state and serialized into the page
+    rawdate: publicationDate,
     // UTC: the year is now server-rendered, so it must not depend on the viewer's timezone
-    date: new Date(obs['observation-report'] && obs['observation-report']['publication-date']).getUTCFullYear(),
+    date: new Date(publicationDate).getUTCFullYear(),
     details: obs.details,
     evidence,
     fmu: obs.fmu,
     id: obs.id,
     level: obs.severity && obs.severity.level,
     operator: !!obs.operator && obs.operator.name,
-    'operator-slug': (obs.operator && obs.operator['fa-id']?.length && obs.operator['is-active'])
+    operatorSlug: (obs.operator && obs.operator['fa-id']?.length && obs.operator['is-active'])
       ? obs.operator.slug
       : null,
     observation: obs.details,
     location: getLocation(obs),
-    'location-accuracy': obs['location-accuracy'],
-    'operator-type': obs.operator && obs.operator['operator-type'],
+    locationAccuracy: obs['location-accuracy'],
+    operatorType: obs.operator && obs.operator['operator-type'],
     report: obs['observation-report']
       ? obs['observation-report'].attachment.url
       : null,
-    'report-title': obs['observation-report'] ? obs['observation-report'].title : null,
+    reportTitle: obs['observation-report'] ? obs['observation-report'].title : null,
     subcategory: obs?.subcategory?.name || '',
     status: obs['validation-status-id'],
-    'litigation-status': obs['litigation-status'],
-    'mission-type': obs['observation-report'] ? obs['observation-report']['mission-type'] : null,
-    'observer-types': (obs.observers || []).map(
+    litigationStatus: obs['litigation-status'],
+    missionType: obs['observation-report'] ? obs['observation-report']['mission-type'] : null,
+    observerTypes: (obs.observers || []).map(
       (observer) => observer['observer-type']
     ),
-    'observer-organizations': obs.observers,
-    'relevant-operators': (obs['relevant-operators'] || []).map((o) => o.name),
+    observerOrganizations: (obs.observers || []).map(parseObserver),
+    relevantOperators: (obs['relevant-operators'] || []).map((o) => o.name),
     hidden: obs.hidden
   };
 }

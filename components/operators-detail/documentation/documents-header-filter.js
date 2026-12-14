@@ -1,17 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import dayjs from 'dayjs';
-import { useSelector } from 'react-redux';
 import { useIntl } from 'react-intl';
 
 import Datepicker from 'components/ui/datepicker';
 import Icon from 'components/ui/icon';
 
-import {
-  getOperatorDocumentationDate,
-  getOperatorDocumentationFMU,
-  getHistoricFMUs,
-} from 'selectors/operators-detail/documentation';
+import useOperatorDocumentation from 'hooks/operators-detail/use-operator-documentation';
 
 function DocumentsHeaderFilter({
   searchText,
@@ -19,9 +14,7 @@ function DocumentsHeaderFilter({
   onFmuChange,
   onDateChange
 }) {
-  const date = useSelector(getOperatorDocumentationDate);
-  const FMU = useSelector(getOperatorDocumentationFMU);
-  const fmus = useSelector(getHistoricFMUs);
+  const { date, fmu: selectedFmu, fmus } = useOperatorDocumentation();
   const intl = useIntl();
   const [isDropdownOpen, setDropdownOpen] = useState(false);
   const minDate = process.env.DOCUMENTS_MINDATE;
@@ -29,11 +22,9 @@ function DocumentsHeaderFilter({
   const [isVisible, setVisible] = useState(false);
 
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      window.addEventListener("scroll", () => {
-        setVisible(window.scrollY > 900);
-      });
-    }
+    const onScroll = () => setVisible(window.scrollY > 900);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
   if (!isVisible) return null;
@@ -49,7 +40,7 @@ function DocumentsHeaderFilter({
                   className="dropdown-placeholder"
                   onClick={() => setDropdownOpen(!isDropdownOpen)}
                 >
-                  {FMU ? FMU.name : intl.formatMessage({ id: 'filter.fmu_id.placeholder' })}
+                  {selectedFmu ? selectedFmu.name : intl.formatMessage({ id: 'filter.fmu_id.placeholder' })}
                 </button>
 
                 {isDropdownOpen && (

@@ -2,6 +2,7 @@ import API from 'services/api';
 import { fetchApi } from 'services/fetch-api';
 import { omitBy, isEmpty } from 'utils/general';
 import { logEvent } from 'utils/analytics';
+import { parseOperator } from 'services/operator-parsers';
 
 const OPERATOR_FMU_FIELDS = [
   'name',
@@ -20,11 +21,39 @@ export function fetchUserOperator(id, locale) {
     locale,
     auth: true,
     params: { include: 'country,fmus', 'fields[fmus]': OPERATOR_FMU_FIELDS }
-  });
+  }).then(parseOperator);
+}
+
+// The session user: who is logged in, and what they can manage
+export function parseCurrentUser(data) {
+  return {
+    userId: data.id,
+    country: data['country-id'],
+    observer: data['observer-id'],
+    operatorIds: data['operator-ids'] || [],
+    role: data['user-permission']?.['user-role'] || 'user'
+  };
+}
+
+// Server side, with the request's cookie
+export function fetchCurrentUser(cookie) {
+  return API.get('users/current-user', {}, { cookie }).then(({ data }) => parseCurrentUser(data));
+}
+
+// The profile the user edits on their account page
+export function parseUserProfile(user) {
+  return {
+    id: user.id,
+    email: user.email,
+    firstName: user['first-name'],
+    lastName: user['last-name'],
+    locale: user.locale,
+    organizationAccount: user['organization-account']
+  };
 }
 
 export function fetchUserProfile(userId) {
-  return fetchApi(`users/${userId}`, { auth: true });
+  return fetchApi(`users/${userId}`, { auth: true }).then(parseUserProfile);
 }
 
 export function login({ body }) {

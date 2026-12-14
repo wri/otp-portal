@@ -4,14 +4,15 @@ import PropTypes from 'prop-types';
 const NO_FMUS = [];
 
 const CertificationsTd = ({ fmus = NO_FMUS }) => {
-  const fsc = fmus.filter(f => f['certification-fsc']).length;
-  const olb = fmus.filter(f => f['certification-olb']).length;
-  const pefc = fmus.filter(f => f['certification-pefc']).length;
-  const pafc = fmus.filter(f => f['certification-pafc']).length;
-  const pbn = fmus.filter(f => f['certification-pbn']).length;
-  const fsccw = fmus.filter(f => f['certification-fsc-cw']).length;
-  const tlv = fmus.filter(f => f['certification-tlv']).length;
-  const ls = fmus.filter(f => f['certification-ls']).length;
+  const count = (value) => fmus.filter(f => f.certifications.includes(value)).length;
+  const fsc = count('fsc');
+  const olb = count('olb');
+  const pefc = count('pefc');
+  const pafc = count('pafc');
+  const pbn = count('pbn');
+  const fsccw = count('fsc-cw');
+  const tlv = count('tlv');
+  const ls = count('ls');
 
   if (!fsc && !olb && !pefc && !pafc && !fsccw && !tlv && !ls && !pbn) {
     return (

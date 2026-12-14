@@ -45,23 +45,19 @@ export const STATUSES = {
 const HELPERS_DOC = {
   getPercentage(data) {
     // return round(Math.random() * 100, 2);
-    if (data['percentage-valid-documents-all']) {
-      let per = data['percentage-valid-documents-all'] * 100;
+    if (data.percentageValidDocumentsAll) {
+      let per = data.percentageValidDocumentsAll * 100;
       per = per.toFixed(2).replace(/[.,]00$/, '');
       return per || 0;
     }
 
-    if (data['percentage-valid-documents']) {
-      let per = data['percentage-valid-documents'] * 100;
+    if (data.percentageValidDocuments) {
+      let per = data.percentageValidDocuments * 100;
       per = per.toFixed(2).replace(/[.,]00$/, '');
       return per || 0;
     }
 
     return 0;
-  },
-
-  getGroupedByType(data) {
-    return groupBy(data, 'type');
   },
 
   getGroupedByCategory(data) {

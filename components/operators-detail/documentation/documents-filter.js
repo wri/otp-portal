@@ -1,16 +1,11 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import dayjs from 'dayjs';
-import { useSelector } from 'react-redux';
 import { useIntl } from 'react-intl';
 
 import Datepicker from 'components/ui/datepicker';
 
-import {
-  getOperatorDocumentationDate,
-  getOperatorDocumentationFMU,
-  getHistoricFMUs,
-} from 'selectors/operators-detail/documentation';
+import useOperatorDocumentation from 'hooks/operators-detail/use-operator-documentation';
 
 function DocumentsFilter({
   children,
@@ -19,14 +14,10 @@ function DocumentsFilter({
   onFmuChange,
   onDateChange
 }) {
-  const date = useSelector(getOperatorDocumentationDate);
-  const FMU = useSelector(getOperatorDocumentationFMU);
-  const fmus = useSelector(getHistoricFMUs);
+  const { date, fmu: selectedFmu, fmus } = useOperatorDocumentation();
   const intl = useIntl();
   const [isDropdownOpen, setDropdownOpen] = useState(false);
   const minDate = process.env.DOCUMENTS_MINDATE;
-
-  const selectedFmu = FMU && fmus && fmus.find(f => f.id === FMU.id);
 
   return (
     <div className="c-doc-filters" data-test-id="documents-filter">

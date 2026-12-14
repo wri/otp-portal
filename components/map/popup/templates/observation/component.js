@@ -37,9 +37,9 @@ export default function ObservationPopup({ data }) {
     data.operator && {
       label: intl.formatMessage({ id: 'operator' }),
       value: (
-        data['operator-slug'] ? (
+        data.operatorSlug ? (
           (<Link
-            href={`/operators/${data['operator-slug']}/overview`}
+            href={`/operators/${data.operatorSlug}/overview`}
             target="_blank">
 
             {data.operator}
@@ -63,13 +63,13 @@ export default function ObservationPopup({ data }) {
         </div>
       )
     },
-    data['litigation-status'] && {
+    data.litigationStatus && {
       label: intl.formatMessage({ id: 'litigation-status' }),
-      value: data['litigation-status']
+      value: data.litigationStatus
     },
     {
       label: intl.formatMessage({ id: 'observer-organizations' }),
-      value: data['observer-organizations']
+      value: data.observerOrganizations
     },
     evidence && {
       label: intl.formatMessage({ id: 'evidence' }),
@@ -101,7 +101,7 @@ export default function ObservationPopup({ data }) {
           href={data.report}
           target="_blank"
           className="report-item"
-          title={data['report-title']}
+          title={data.reportTitle}
         >
           <Icon className="" name="icon-file-empty" />
         </a>

@@ -25,7 +25,8 @@ const TYPES = {
   'operator-document-fmu-histories': 'operator-document-fmus',
 };
 
-const DocModal = ({ startDate, endDate, url, reason, type, docId, requiredDocId, properties, fmu, onChange, title, notRequired }) => {
+const DocModal = ({ doc, properties, notRequired, onChange }) => {
+  const { docId, requiredDocId, startDate, expireDate, url, reason, type, fmu, title } = doc;
   const intl = useIntl();
   // The document already has content (a file or a "not required" reason) when
   // we're editing; when adding a new one we keep the submit button enabled.
@@ -37,12 +38,12 @@ const DocModal = ({ startDate, endDate, url, reason, type, docId, requiredDocId,
       startDate !== '1970/01/01' &&
       startDate.replace(/\//g, '-'),
     expireDate:
-      endDate && endDate !== '1970/01/01' && endDate.replace(/\//g, '-'),
+      expireDate && expireDate !== '1970/01/01' && expireDate.replace(/\//g, '-'),
     file: {},
     url: url || '',
     reason: reason || '',
     source: null,
-  }), [startDate, endDate, url, reason]);
+  }), [startDate, expireDate, url, reason]);
 
 
   const getBody = (form, request) => {
@@ -196,20 +197,21 @@ const DocModal = ({ startDate, endDate, url, reason, type, docId, requiredDocId,
 };
 
 DocModal.propTypes = {
-  id: PropTypes.string,
-  docId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-  startDate: PropTypes.string,
-  endDate: PropTypes.string,
-  status: PropTypes.string,
-  url: PropTypes.string,
-  reason: PropTypes.string,
-  title: PropTypes.string,
-  requiredDocId: PropTypes.string,
-  type: PropTypes.string,
+  // a parsed operator document, see parseDocument
+  doc: PropTypes.shape({
+    docId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    requiredDocId: PropTypes.string,
+    startDate: PropTypes.string,
+    expireDate: PropTypes.string,
+    url: PropTypes.string,
+    reason: PropTypes.string,
+    title: PropTypes.string,
+    type: PropTypes.string,
+    fmu: PropTypes.object
+  }).isRequired,
   properties: PropTypes.object,
   notRequired: PropTypes.bool,
-  fmu: PropTypes.object,
-  onChange: PropTypes.func,
+  onChange: PropTypes.func
 };
 
 export default DocModal;

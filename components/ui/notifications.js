@@ -3,16 +3,14 @@ import PropTypes from 'prop-types';
 import { sortBy, uniqBy } from 'utils/general';
 import Link from 'next/link';
 
-// Redux
-import { useDispatch, useSelector } from 'react-redux';
 import { useIntl } from 'react-intl';
 
 import Spinner from 'components/ui/spinner';
 import modal from 'services/modal';
 import { groupBy } from 'utils/general';
-import { getNotifications, dismissAll } from 'modules/notifications';
 import useUser from 'hooks/use-user';
-import { getOperatorSlug } from 'selectors/operators';
+import useOperatorSlug from 'hooks/use-operator-slug';
+import useNotifications, { useDismissAllNotifications } from 'hooks/use-notifications';
 
 function isBeforeToday(date) {
   const today = new Date();
@@ -22,24 +20,19 @@ function isBeforeToday(date) {
 
 const Notifications = ({ render = false }) => {
   const intl = useIntl();
-  const dispatch = useDispatch();
-  const notifications = useSelector((state) => state.notifications);
   const user = useUser();
-  const operatorSlug = useSelector((state) => getOperatorSlug(state, user.operator_ids?.[0]));
+  // the modal's copy (render) shows the list the header instance loaded
+  const notifications = useNotifications(user.isLoggedIn && !render);
+  const dismissAll = useDismissAllNotifications();
+  const operatorSlug = useOperatorSlug(user.operatorIds?.[0]);
   const handleDismiss = () => {
-    dispatch(dismissAll());
+    dismissAll();
     modal.toggleModal(false);
   };
 
   const closeModal = () => {
     modal.toggleModal(false);
   };
-
-  useEffect(() => {
-    if (user.isLoggedIn && !render) {
-      dispatch(getNotifications());
-    }
-  }, [user.isLoggedIn, render, dispatch]);
 
   useEffect(() => {
     if (!render
@@ -59,14 +52,14 @@ const Notifications = ({ render = false }) => {
   }, [render, user.isLoggedIn, notifications.data.length]);
 
   const renderSingleNotification = (notification) => {
-    const expirationDate = new Date(notification['expiration-date']);
+    const expirationDate = new Date(notification.expirationDate);
     const date = new Intl.DateTimeFormat('default', { timeZone: 'UTC' }).format(expirationDate);
 
     const expiredText = isBeforeToday(expirationDate) ? 'expired on' : 'expires on';
 
     return (
       <>
-        {notification['operator-document-name']} {notification['fmu-name'] ? `(${notification['fmu-name']})` : ''} {intl.formatMessage({ id: expiredText })} <span className="notification-date">{date}</span>
+        {notification.operatorDocumentName} {notification.fmuName ? `(${notification.fmuName})` : ''} {intl.formatMessage({ id: expiredText })} <span className="notification-date">{date}</span>
       </>
     );
   };
@@ -74,14 +67,14 @@ const Notifications = ({ render = false }) => {
   const renderCompanyNotifications = (notifications) => {
     // if there are two notifications for the same document just show one, as expiration date will be the same
     const expiringSoon = uniqBy(
-      notifications.filter(x => !isBeforeToday(new Date(x['expiration-date']))),
-      'operator-document-id'
+      notifications.filter(x => !isBeforeToday(new Date(x.expirationDate))),
+      'operatorDocumentId'
     );
     const expired = uniqBy(
-      notifications.filter(x => isBeforeToday(new Date(x['expiration-date']))),
-      'operator-document-id'
+      notifications.filter(x => isBeforeToday(new Date(x.expirationDate))),
+      'operatorDocumentId'
     );
-    const company = notifications[0]['operator-name'];
+    const company = notifications[0].operatorName;
 
     return (
       <div>
@@ -91,7 +84,7 @@ const Notifications = ({ render = false }) => {
               {intl.formatMessage({ id: 'notifications.expired_note', defaultMessage: '{company} has documents that have expired that need to be updated:' }, { company })}
             </h3>
 
-            {sortBy(expired, ['fmu-name', 'expiration-date']).map((notification) => (
+            {sortBy(expired, ['fmuName', 'expirationDate']).map((notification) => (
               <p key={notification.id}>
                 {renderSingleNotification(notification)}
               </p>
@@ -105,7 +98,7 @@ const Notifications = ({ render = false }) => {
               {intl.formatMessage({ id: 'notifications.expiring_soon_note', defaultMessage: '{company} has documents that are expiring soon that will need to be updated:' }, { company })}
             </h3>
 
-            {sortBy(expiringSoon, ['fmu-name', 'expiration-date']).map((notification) => (
+            {sortBy(expiringSoon, ['fmuName', 'expirationDate']).map((notification) => (
               <p key={notification.id}>
                 {renderSingleNotification(notification)}
               </p>
@@ -135,7 +128,7 @@ const Notifications = ({ render = false }) => {
       );
     }
 
-    const groupedByCompany = groupBy(notifications.data, 'operator-id');
+    const groupedByCompany = groupBy(notifications.data, 'operatorId');
 
     return Object.keys(groupedByCompany).map((operatorId) => {
       const companyNotifications = groupedByCompany[operatorId];

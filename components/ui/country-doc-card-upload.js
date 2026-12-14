@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import classnames from 'classnames';
 import toast from 'services/toast';
+import { captureException } from 'utils/sentry';
 
 // Intl
 import { useIntl } from 'react-intl';
@@ -14,8 +15,8 @@ import modal from 'services/modal';
 import { showConfirmModal } from 'components/ui/confirm-modal';
 import CountryDocModal from 'components/ui/country-doc-modal';
 
-const CountryDocCardUpload = (props) => {
-  const { status, docType, id, onChange } = props;
+const CountryDocCardUpload = ({ doc, onChange }) => {
+  const { status, docType, id, title } = doc;
   const intl = useIntl();
 
 
@@ -25,7 +26,7 @@ const CountryDocCardUpload = (props) => {
     modal.toggleModal(true, {
       children: CountryDocModal,
       childrenProps: {
-        ...props,
+        doc,
         onChange: () => {
           toast.success(
             intl.formatMessage({ id: 'success', defaultMessage: 'Success!' }),
@@ -61,7 +62,7 @@ const CountryDocCardUpload = (props) => {
             onError && onError(
               intl.formatMessage({ id: 'document.delete.error', defaultMessage: 'An error occurred while deleting the document.' })
             );
-            Sentry.captureException(err);
+            captureException(err);
             console.error(err);
           });
       }
@@ -103,9 +104,13 @@ const CountryDocCardUpload = (props) => {
 };
 
 CountryDocCardUpload.propTypes = {
-  status: PropTypes.string,
-  docType: PropTypes.string,
-  id: PropTypes.string,
+  // a parsed gov document, see parseGovDocument
+  doc: PropTypes.shape({
+    id: PropTypes.string,
+    status: PropTypes.string,
+    title: PropTypes.string,
+    docType: PropTypes.string
+  }).isRequired,
   onChange: PropTypes.func
 };
 

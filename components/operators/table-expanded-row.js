@@ -11,15 +11,16 @@ const TableExpandedRow = ({ operator, fmuSearch }) => {
   const intl = useIntl();
   const formatCertifications = (fmu) => {
     const certifications = [];
+    const has = (value) => fmu.certifications.includes(value);
 
-    if (fmu['certification-fsc']) certifications.push('FSC');
-    if (fmu['certification-olb']) certifications.push('OLB');
-    if (fmu['certification-pefc']) certifications.push('PEFC');
-    if (fmu['certification-pafc']) certifications.push('PAFC');
-    if (fmu['certification-fsc-cw']) certifications.push('FSC-CW');
-    if (fmu['certification-tlv']) certifications.push('TLV');
-    if (fmu['certification-ls']) certifications.push('LS');
-    if (fmu['certification-pbn']) certifications.push('PbN');
+    if (has('fsc')) certifications.push('FSC');
+    if (has('olb')) certifications.push('OLB');
+    if (has('pefc')) certifications.push('PEFC');
+    if (has('pafc')) certifications.push('PAFC');
+    if (has('fsc-cw')) certifications.push('FSC-CW');
+    if (has('tlv')) certifications.push('TLV');
+    if (has('ls')) certifications.push('LS');
+    if (has('pbn')) certifications.push('PbN');
     if (!certifications.length) return '';
 
     return `${certifications.join(', ')}`;
@@ -48,7 +49,7 @@ const TableExpandedRow = ({ operator, fmuSearch }) => {
               <tr key={fmu.id}>
                 <td className="-ta-left">{fmu.name}</td>
                 <td className="-ta-center">
-                  {fmu['forest-type'] && intl.formatMessage({ id: fmu['forest-type'] })}
+                  {fmu.forestType && intl.formatMessage({ id: fmu.forestType })}
                 </td>
                 <td>{formatCertifications(fmu)}</td>
                 {/* <td>

@@ -1,5 +1,5 @@
 /**
- * Turns a layer spec (as produced by the `getActiveLayers` selectors and `constants/layers.js`)
+ * Turns a layer spec (as produced by the map hooks and `constants/layers.js`)
  * into mapbox style layers / sources.
  *
  * Ported from layer-manager v3 (`src/utils/vector-style-layers.js` and the mapbox-gl plugin) so

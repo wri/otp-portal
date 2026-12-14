@@ -1,19 +1,19 @@
 import React from 'react';
 import { useIntl } from 'react-intl';
-import { useDispatch, useSelector } from 'react-redux';
 import Link from 'next/link';
 import { uniqBy } from 'utils/general';
 
 import Notifications from 'components/ui/notifications';
-import { logout } from 'modules/user';
+import { logout } from 'services/user';
 import modal from 'services/modal';
 import useUser from 'hooks/use-user';
+import useOperators from 'hooks/use-operators';
+import useNotifications from 'hooks/use-notifications';
 
 const UserMenuList = ({ className, listItemClassName }) => {
   const intl = useIntl();
-  const dispatch = useDispatch();
-  const operators = useSelector((state) => state.operators.data);
-  const notifications = useSelector((state) => state.notifications.data);
+  const { data: operators } = useOperators();
+  const { data: notifications } = useNotifications();
   const user = useUser();
   const handleNotificationsClick = () => {
     modal.toggleModal(true, {
@@ -24,13 +24,13 @@ const UserMenuList = ({ className, listItemClassName }) => {
       size: '-auto'
     });
   }
-  const userOperators = operators.filter(o => user.operator_ids.includes(+o.id));
+  const userOperators = operators.filter(o => user.operatorIds.includes(+o.id));
 
   return (
     <ul className={className}>
       <li className={listItemClassName}>
         <a onClick={handleNotificationsClick}>
-          Notifications ({uniqBy(notifications, 'operator-document-id').length})
+          Notifications ({uniqBy(notifications, 'operatorDocumentId').length})
         </a>
       </li>
       <li className={listItemClassName}>
@@ -82,9 +82,7 @@ const UserMenuList = ({ className, listItemClassName }) => {
       )}
       <li className={listItemClassName}>
         <a
-          onClick={() => {
-            dispatch(logout());
-          }}
+          onClick={logout}
         >
           <span>{intl.formatMessage({ id: 'signout' })}</span>
         </a>

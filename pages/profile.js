@@ -42,7 +42,7 @@ const Profile = () => {
 
 Profile.getInitialProps = async ({ store }) => {
   const state = store.getState();
-  if (!state.user || !state.user.user_id) {
+  if (!state.user || !state.user.userId) {
     return { redirectTo: '/', redirectPermanent: false };
   }
 

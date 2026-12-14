@@ -5,6 +5,7 @@ import { encode, decode, parseObjectSelectOptions, getApiFiltersParams } from 'u
 import { setUrlParam } from 'utils/url';
 import { addApiCases, createApiThunk } from 'utils/redux-helpers';
 import { registerReducer } from 'modules/registry';
+import { parseObservations } from 'services/observations';
 
 const OBS_MAX_SIZE = 3000;
 const FRONTEND_FILTERS = {
@@ -44,7 +45,8 @@ export const getObservations = createApiThunk(
         'fields[observation-documents]': 'attachment,name',
         ...getApiFiltersParams(filters)
       };
-    }
+    },
+    transformResponse: (data) => ({ data: parseObservations(data) })
   }
 )
 

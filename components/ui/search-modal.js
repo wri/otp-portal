@@ -1,15 +1,15 @@
 import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
 import Router from 'next/router';
 import { useIntl } from 'react-intl';
 import classnames from 'classnames';
 
 import Icon from 'components/ui/icon';
 import modal from 'services/modal';
-import { getSearchFmus } from 'modules/search';
 import { SEARCH_OPTIONS } from 'constants/general';
 import { mergeExactMatches } from 'utils/search';
 import { getRecentSearches, addRecentSearch, clearRecentSearches } from 'utils/recent-searches';
+import useOperators from 'hooks/use-operators';
+import useSearchFmus from 'hooks/use-search-fmus';
 
 const TYPES = [
   { key: 'producer', icon: 'icon-building', tab: 'search.modal.tabs.producers', tabDefault: 'Producers', label: 'search.modal.type.producer', labelDefault: 'Producer' },
@@ -24,8 +24,8 @@ const FUSE_OPTIONS = { ...SEARCH_OPTIONS, keys: ['title'] };
 const compact = (values) => values.filter(Boolean).join(' · ');
 
 function useSearchIndexes() {
-  const operators = useSelector(state => state.operators);
-  const { fmus } = useSelector(state => state.search);
+  const operators = useOperators();
+  const fmus = useSearchFmus(true);
 
   const producers = useMemo(() => operators.data.map(o => ({
     id: `producer-${o.id}`,
@@ -53,8 +53,6 @@ function useSearchIndexes() {
 
 const SearchModal = () => {
   const intl = useIntl();
-  const dispatch = useDispatch();
-  const fmusState = useSelector(state => state.search.fmus);
   const indexes = useSearchIndexes();
 
   const [Fuse, setFuse] = useState(null);
@@ -82,8 +80,6 @@ const SearchModal = () => {
 
   useEffect(() => {
     import('fuse.js').then(m => setFuse(() => m.default));
-    if (!fmusState.data.length && !fmusState.loading) dispatch(getSearchFmus());
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const fuses = useMemo(() => {

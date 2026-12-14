@@ -6,6 +6,7 @@ import { fetchIntegratedAlertsSettings, withIntegratedAlerts } from 'components/
 import { groupBy } from 'utils/general';
 import { CERTIFICATIONS } from 'constants/fmu';
 import { registerReducer } from 'modules/registry';
+import { parseOperator } from 'services/operator-parsers';
 
 const COUNTRIES = [
   { label: 'Congo', value: 47, iso: 'COG' },
@@ -65,9 +66,9 @@ export const getOperatorsRanking = createApiThunk('operatorsRanking/getOperators
     'fields[operators]': 'name,slug,obs-per-visit,percentage-valid-documents-all,score,country,fmus',
   },
   transformResponse: (data) => {
-    const groupByDocPercentage = groupBy(data, (o) => {
-      if (typeof o['percentage-valid-documents-all'] !== 'number') return 0;
-      return o['percentage-valid-documents-all'];
+    const groupByDocPercentage = groupBy(data.map(parseOperator), (o) => {
+      if (typeof o.percentageValidDocumentsAll !== 'number') return 0;
+      return o.percentageValidDocumentsAll;
     });
 
     const groupByDocPercentageKeys = Object.keys(groupByDocPercentage).sort().reverse();

@@ -4,6 +4,7 @@ import Router from 'next/router';
 import { IntlProvider } from 'react-intl';
 
 import { setUser, setUserAgent, removeUser } from 'modules/user';
+import { fetchCurrentUser } from 'services/user';
 import { setLanguage } from 'modules/language';
 import { getCountries } from 'modules/countries';
 import { getOperators } from 'modules/operators';
@@ -14,7 +15,7 @@ import PageViewTracking from 'components/layout/pageview-tracking';
 
 import Error from 'pages/_error';
 
-import API, { setUnauthorizedHandler } from 'services/api';
+import { setUnauthorizedHandler } from 'services/api';
 import { track } from 'services/server/server-timing';
 import { getCookie } from 'services/cookies';
 import { isMobileUserAgent } from 'utils/user-agent';
@@ -84,7 +85,7 @@ const MyApp = ({ Component, ...rest }) => {
   // navigation - no reload, which against a cached current-user would just loop.
   useEffect(() => {
     setUnauthorizedHandler(() => {
-      if (user?.user_id) store.dispatch(removeUser());
+      if (user?.userId) store.dispatch(removeUser());
     });
     return () => setUnauthorizedHandler(null);
   }, [user]);
@@ -166,14 +167,7 @@ MyApp.getInitialProps = wrapper.getInitialAppProps(store => async ({ Component, 
           user = cached;
         } else {
           try {
-            const { data } = await API.get('users/current-user', {}, { cookie: req.headers.cookie });
-            user = {
-              user_id: data.id,
-              country: data['country-id'],
-              observer: data['observer-id'],
-              operator_ids: data['operator-ids'] || [],
-              role: data['user-permission'] && data['user-permission']['user-role'] || 'user'
-            };
+            user = await fetchCurrentUser(req.headers.cookie);
           } catch (err) {
             user = null;
           }

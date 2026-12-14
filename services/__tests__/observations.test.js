@@ -34,7 +34,7 @@ describe('parseObservation', () => {
     expect(parseObservation(API_OBSERVATION)).toEqual({
       category: 'Forest management',
       country: 'Cameroon',
-      rawdate: new Date('2023-05-10T00:00:00Z'),
+      rawdate: '2023-05-10T00:00:00Z',
       date: 2023,
       details: 'Logging outside the FMU',
       evidence: [{ id: 'doc-1' }],
@@ -42,20 +42,20 @@ describe('parseObservation', () => {
       id: '1',
       level: 2,
       operator: 'AFRIWOOD',
-      'operator-slug': 'afriwood',
+      operatorSlug: 'afriwood',
       observation: 'Logging outside the FMU',
       location: { lat: 3.5, lng: 11.2 },
-      'location-accuracy': 'Estimated location',
-      'operator-type': 'Logging company',
+      locationAccuracy: 'Estimated location',
+      operatorType: 'Logging company',
       report: 'https://example.org/report.pdf',
-      'report-title': 'Mission report',
+      reportTitle: 'Mission report',
       subcategory: 'Illegal logging',
       status: 7,
-      'litigation-status': 'none',
-      'mission-type': 'mandated',
-      'observer-types': ['NGO'],
-      'observer-organizations': [{ name: 'FODER', 'observer-type': 'NGO' }],
-      'relevant-operators': ['Other Ltd'],
+      litigationStatus: 'none',
+      missionType: 'mandated',
+      observerTypes: ['NGO'],
+      observerOrganizations: [{ name: 'FODER', observerType: 'NGO' }],
+      relevantOperators: ['Other Ltd'],
       hidden: false
     });
   });
@@ -79,13 +79,13 @@ describe('parseObservation', () => {
       category: '',
       country: '',
       operator: false,
-      'operator-slug': null,
+      operatorSlug: null,
       location: {},
       report: null,
-      'report-title': null,
-      'mission-type': null,
-      'observer-types': [],
-      'relevant-operators': []
+      reportTitle: null,
+      missionType: null,
+      observerTypes: [],
+      relevantOperators: []
     });
   });
 
@@ -93,8 +93,8 @@ describe('parseObservation', () => {
     const inactive = { ...API_OBSERVATION.operator, 'is-active': false };
     const noFaId = { ...API_OBSERVATION.operator, 'fa-id': '' };
 
-    expect(parseObservation({ ...API_OBSERVATION, operator: inactive })['operator-slug']).toBeNull();
-    expect(parseObservation({ ...API_OBSERVATION, operator: noFaId })['operator-slug']).toBeNull();
+    expect(parseObservation({ ...API_OBSERVATION, operator: inactive }).operatorSlug).toBeNull();
+    expect(parseObservation({ ...API_OBSERVATION, operator: noFaId }).operatorSlug).toBeNull();
   });
 
   it('parses a list', () => {
@@ -104,10 +104,10 @@ describe('parseObservation', () => {
 
 describe('HELPERS_OBS', () => {
   const data = [
-    { date: 2023, category: 'Forest management', subcategory: 'Illegal logging', level: 3, rawdate: new Date('2023-05-10T10:00:00Z') },
-    { date: 2023, category: 'Forest management', subcategory: 'Illegal logging', level: 1, rawdate: new Date('2023-05-10T15:00:00Z') },
-    { date: 2023, category: 'Labour', subcategory: 'Safety', level: 3, rawdate: new Date('2023-06-01T10:00:00Z') },
-    { date: 2022, category: 'Labour', subcategory: 'Safety', level: 0, rawdate: new Date('2022-01-01T10:00:00Z') }
+    { date: 2023, category: 'Forest management', subcategory: 'Illegal logging', level: 3, rawdate: '2023-05-10T10:00:00Z' },
+    { date: 2023, category: 'Forest management', subcategory: 'Illegal logging', level: 1, rawdate: '2023-05-10T15:00:00Z' },
+    { date: 2023, category: 'Labour', subcategory: 'Safety', level: 3, rawdate: '2023-06-01T10:00:00Z' },
+    { date: 2022, category: 'Labour', subcategory: 'Safety', level: 0, rawdate: '2022-01-01T10:00:00Z' }
   ];
 
   it('groups by year and category, optionally within a year', () => {

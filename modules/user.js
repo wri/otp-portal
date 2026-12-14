@@ -1,14 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { addApiCases, createServiceThunk, createNestedApiInitialState } from 'utils/redux-helpers';
-import {
-  fetchUserOperator,
-  fetchUserProfile,
-  logout as logoutUser,
-  saveUser as registerUser,
-  updateUserProfile as patchUserProfile
-} from 'services/user';
-
-export { login, resetPassword, forgotPassword, setDownloadCookie } from 'services/user';
+import { fetchUserOperator, fetchUserProfile } from 'services/user';
 
 export const getUserOperator = createServiceThunk(
   'user/getUserOperator',
@@ -17,7 +9,7 @@ export const getUserOperator = createServiceThunk(
 
 export const getUserProfile = createServiceThunk(
   'user/getUserProfile',
-  (_arg, { user }) => fetchUserProfile(user.user_id).then((data) => ({ data }))
+  (_arg, { user }) => fetchUserProfile(user.userId).then((data) => ({ data }))
 );
 
 const userSlice = createSlice({
@@ -39,17 +31,5 @@ const userSlice = createSlice({
 });
 
 export const { setUser, setUserAgent, removeUser } = userSlice.actions;
-
-export function logout() {
-  return () => logoutUser();
-}
-
-export function saveUser({ body }) {
-  return () => registerUser({ body });
-}
-
-export function updateUserProfile({ attributes }) {
-  return (dispatch, getState) => patchUserProfile(getState().user.user_id, { attributes });
-}
 
 export default userSlice.reducer;

@@ -18,7 +18,7 @@ const IllegalityTable = dynamic(loadTable, { ssr: false });
 
 const DEFAULT_COLUMNS = [
   'date',
-  'observer-organizations',
+  'observerOrganizations',
   'observation',
   'level',
   'fmu',

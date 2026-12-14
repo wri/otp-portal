@@ -1,0 +1,235 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+import classnames from 'classnames';
+import dayjs from 'dayjs';
+import { captureException } from 'utils/sentry';
+import toast from 'services/toast';
+
+import useDocumentationFilters from 'hooks/operators-detail/use-documentation-filters';
+
+// Intl
+import { useIntl } from 'react-intl';
+
+// Services
+import { deleteDocument } from 'services/documents';
+import modal from 'services/modal';
+
+// Components
+import { showConfirmModal } from 'components/ui/confirm-modal';
+import DocModal from 'components/ui/doc-modal';
+
+const DEFAULT_BUTTONS = {
+  add: true,
+  update: true,
+  delete: true,
+  not_required: true,
+};
+
+const DocCardUpload = ({ doc, properties, buttons = DEFAULT_BUTTONS, onChange }) => {
+  const { docId, status, title, reason } = doc;
+  const { date } = useDocumentationFilters();
+  const intl = useIntl();
+
+  const triggerAddFile = (e) => {
+    e && e.preventDefault();
+
+    modal.toggleModal(true, {
+      children: DocModal,
+      childrenProps: {
+        doc,
+        properties,
+        onChange: () => {
+          toast.success(
+            intl.formatMessage({ id: 'success', defaultMessage: 'Success!' }),
+            intl.formatMessage({ id: 'document.add.success', defaultMessage: 'Your document was uploaded and will be reviewed by the OTP team shortly.' })
+          );
+          onChange && onChange();
+        },
+      },
+      size: '-medium',
+    });
+  };
+
+  const triggerNotRequiredFile = (e) => {
+    e && e.preventDefault();
+
+    modal.toggleModal(true, {
+      children: DocModal,
+      childrenProps: {
+        doc,
+        properties,
+        notRequired: true,
+        onChange: () => {
+          toast.success(
+            intl.formatMessage({ id: 'success', defaultMessage: 'Success!' }),
+            intl.formatMessage({ id: 'document.non_applicable.success', defaultMessage: 'Document was marked as non applicable and will be reviewed by the OTP team shortly.' })
+          );
+          onChange && onChange();
+        },
+      },
+      size: '-medium',
+    });
+  };
+
+  const triggerEditFile = (e) => {
+    e && e.preventDefault();
+
+    modal.toggleModal(true, {
+      children: DocModal,
+      childrenProps: {
+        doc,
+        properties,
+        notRequired: !!reason,
+        onChange: () => {
+          toast.success(
+            intl.formatMessage({ id: 'success', defaultMessage: 'Success!' }),
+            intl.formatMessage({ id: 'document.update.success', defaultMessage: 'Your document was updated and will be reviewed by the OTP team shortly.' })
+          );
+          onChange && onChange();
+        },
+      },
+      size: '-medium',
+    });
+  };
+
+  const triggerConfirmedDeleteFile = ({ onSuccess, onError } = {}) => {
+    deleteDocument(docId)
+      .then(() => {
+        modal.toggleModal(false);
+        onSuccess && onSuccess();
+        toast.success(
+          intl.formatMessage({ id: 'success', defaultMessage: 'Success!' }),
+          intl.formatMessage({ id: 'document.delete.success', defaultMessage: 'Your document was removed successfully.' })
+        );
+        onChange && onChange();
+      })
+      .catch((err) => {
+        onError && onError(
+          intl.formatMessage({ id: 'document.delete.error', defaultMessage: 'An error occurred while deleting the document.' })
+        );
+        captureException(err);
+        console.error(err);
+      });
+  };
+
+  const triggerDeleteFile = (e) => {
+    e && e.preventDefault();
+
+    showConfirmModal({
+      text: intl.formatMessage(
+        { id: 'document.delete.text', defaultMessage: 'Are you sure you want to delete document {document}?' }, { document: title }
+      ),
+      confirmText: intl.formatMessage({ id: 'delete', defaultMessage: 'Delete' }),
+      onConfirm: triggerConfirmedDeleteFile
+    });
+  };
+
+  const currentDate = dayjs(new Date());
+  const selectedDate = dayjs(date);
+  const isEditable = selectedDate.isSame(currentDate, 'day');
+  const btnTooltip = !isEditable
+    ? 'Please select the most recent date on the filters to edit any document'
+    : null;
+
+  const classNames = classnames({
+    [`-${status}`]: !!status,
+  });
+
+  return (
+    <div className={`c-doc-card-upload ${classNames}`}>
+      {(status === 'doc_valid' ||
+        status === 'doc_invalid' ||
+        status === 'doc_pending' ||
+        status === 'doc_expired') && (
+          <ul>
+            {buttons.update && (
+              <li>
+                <button
+                  title={btnTooltip}
+                  disabled={!isEditable}
+                  onClick={triggerEditFile}
+                  className="c-button -small -primary"
+                >
+                  {intl.formatMessage({ id: 'edit' })}
+                </button>
+              </li>
+            )}
+
+            {buttons.delete && (
+              <li>
+                <button
+                  title={btnTooltip}
+                  disabled={!isEditable}
+                  onClick={triggerDeleteFile}
+                  className="c-button -small -primary"
+                >
+                  {intl.formatMessage({ id: 'delete' })}
+                </button>
+              </li>
+            )}
+          </ul>
+        )}
+      {status === 'doc_not_provided' && (
+        <ul>
+          {buttons.add && (
+            <li>
+              <button
+                title={btnTooltip}
+                disabled={!isEditable}
+                onClick={triggerAddFile}
+                className="c-button -small -secondary"
+              >
+                {intl.formatMessage({ id: 'add-file' })}
+              </button>
+            </li>
+          )}
+
+          {buttons.not_required && (
+            <li>
+              <button
+                title={btnTooltip}
+                disabled={!isEditable}
+                onClick={triggerNotRequiredFile}
+                className="c-button -small -primary"
+              >
+                {intl.formatMessage({ id: 'notrequired-file' })}
+              </button>
+            </li>
+          )}
+        </ul>
+      )}
+
+      {status === 'doc_not_required' && (
+        <ul>
+          {buttons.not_required && (
+            <li>
+              <button
+                title={btnTooltip}
+                disabled={!isEditable}
+                onClick={triggerDeleteFile}
+                className="c-button -small -primary"
+              >
+                {intl.formatMessage({ id: 'required-file' })}
+              </button>
+            </li>
+          )}
+        </ul>
+      )}
+    </div>
+  );
+};
+
+DocCardUpload.propTypes = {
+  // a parsed operator document, see parseDocument
+  doc: PropTypes.shape({
+    docId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+    status: PropTypes.string,
+    title: PropTypes.string,
+    reason: PropTypes.string
+  }).isRequired,
+  properties: PropTypes.object,
+  buttons: PropTypes.shape({}),
+  onChange: PropTypes.func
+};
+
+export default DocCardUpload;
