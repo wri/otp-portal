@@ -10,6 +10,12 @@ import ReactMapGL from 'react-map-gl';
 // only pages with a map load this; css/components/map/*.scss holds our overrides
 import 'mapbox-gl/dist/mapbox-gl.css';
 
+// A bbox the map can fit: four finite numbers. turf's bbox of no features is ±Infinity, which
+// mapbox rejects (Invalid LngLat); 0 is a real coordinate.
+export const hasBbox = (bounds) => (
+  Array.isArray(bounds?.bbox) && bounds.bbox.length === 4 && bounds.bbox.every(Number.isFinite)
+);
+
 const DEFAULT_VIEWPORT = {
   zoom: 2,
   latitude: 0,
@@ -123,8 +129,7 @@ class Map extends Component {
     if (
       !isEmpty(bounds) &&
       !isEqual(bounds, prevBounds) &&
-      !!bounds.bbox &&
-      bounds.bbox.every(b => !!b) &&
+      hasBbox(bounds) &&
       size.width !== 0 &&
       size.height !== 0
     ) {
@@ -309,7 +314,7 @@ class Map extends Component {
     const { bounds } = this.props;
     const { bbox, options } = bounds || {};
 
-    if (!this.map) return;
+    if (!this.map || !hasBbox(bounds)) return;
 
     try {
       this.map.fitBounds(
