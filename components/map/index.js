@@ -208,21 +208,19 @@ class Map extends Component {
     // e.g. fast refresh); that instance is gone, and everything below needs it
     if (!this.map) return;
 
+    // Fit once this update has rendered: the render applies state.viewport to the map, and would
+    // jump it back from a fit started before it
     this.setState({
       loaded: true,
       size: {
         width: this.mapContainer && this.mapContainer.offsetWidth,
         height: this.mapContainer && this.mapContainer.offsetHeight
       }
-    });
+    }, () => this.fitBounds());
 
     this.setLocalizedLabels();
     this.fixCursorChange();
     this.map.touchZoomRotate.disableRotation(); // disable map rotation for touch - does not work with properties
-
-    if (!isEmpty(this.props.bounds)) {
-      this.fitBounds();
-    }
 
     // e2e tests locate features on the canvas through the map instance
     if (window.Cypress) window.__map = this.map;
