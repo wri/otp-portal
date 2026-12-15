@@ -13,7 +13,8 @@ const COUNTRIES = [
   { label: 'Democratic Republic of the Congo', value: 7, iso: 'COD' },
   { label: 'Cameroon', value: 45, iso: 'CMR' },
   { label: 'Central African Republic', value: 188, iso: 'CAF' },
-  { label: 'Gabon', value: 53, iso: 'GAB' }
+  { label: 'Gabon', value: 53, iso: 'GAB' },
+  { label: 'Honduras', value: 170, iso: 'HND' }
 ];
 
 const initialState = {

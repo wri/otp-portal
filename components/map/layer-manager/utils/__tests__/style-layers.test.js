@@ -28,8 +28,9 @@ describe('style layer ids', () => {
       'fmus-fill-3',
       'fmus-fill-4',
       'fmus-fill-5',
-      'fmus-line-6',
-      'fmus-line-7'
+      'fmus-fill-6',
+      'fmus-line-7',
+      'fmus-line-8'
     ]);
   });
 
@@ -51,7 +52,8 @@ describe('style layer ids', () => {
       'fmus-fill-3',
       'fmus-fill-4',
       'fmus-fill-5',
-      'fmus-line-6'
+      'fmus-fill-6',
+      'fmus-line-7'
     ]);
   });
 });
@@ -77,8 +79,8 @@ describe('param interpolation', () => {
     });
 
     expect(styleLayers[0].filter[2]).toEqual(['==', 'operator_id', 42]);
-    expect(styleLayers[5].filter).toEqual(['all', ['==', 'id', 7]]);
-    expect(styleLayers[6].filter).toEqual(['!=', 'id', 7]);
+    expect(styleLayers[6].filter).toEqual(['all', ['==', 'id', 7]]);
+    expect(styleLayers[7].filter).toEqual(['!=', 'id', 7]);
   });
 
   it('hands the spec back untouched when there is nothing to interpolate', () => {
@@ -114,7 +116,7 @@ describe('opacity', () => {
       opacity: 0.5
     });
 
-    expect(styleLayers[6].paint['line-opacity']).toEqual([
+    expect(styleLayers[7].paint['line-opacity']).toEqual([
       'case',
       ['boolean', ['feature-state', 'hover'], false],
       1 * 0.5 * 0.99,

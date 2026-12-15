@@ -36,6 +36,11 @@ const FMU_LEGEND = [
       { name: 'cpaet', color: '#e95800' },
       { name: 'cfad', color: '#e9A600' }
     ]
+  },
+  {
+    name: 'Honduras',
+    iso: 'HND',
+    color: '#c2185b'
   }
 ];
 
@@ -44,7 +49,8 @@ const ISO3_TO_ISO2 = {
   CAF: 'CF',
   COG: 'CG',
   GAB: 'GA',
-  COD: 'CD'
+  COD: 'CD',
+  HND: 'HN'
 };
 
 const OTP_COUNTRIES_ISO3 = process.env.OTP_COUNTRIES.split(',');
@@ -525,6 +531,19 @@ export const LAYERS = [
             }
           },
           {
+            type: 'fill',
+            'source-layer': 'layer0',
+            filter: [
+              'all',
+              ['in', ['get', 'iso3_fmu'], ['literal', '{country_iso_codes}']],
+              ['==', ['get', 'iso3_fmu'], 'HND']
+            ],
+            paint: {
+              'fill-color': '#c2185b',
+              'fill-opacity': 0.9
+            }
+          },
+          {
             type: 'line',
             'source-layer': 'layer0',
             filter: [
@@ -718,6 +737,19 @@ export const LAYERS = [
             ],
             paint: {
               'fill-color': '#e9D400',
+              'fill-opacity': 0.9
+            }
+          },
+          {
+            type: 'fill',
+            'source-layer': 'layer0',
+            filter: [
+              'all',
+              ['==', 'iso3_fmu', 'HND'],
+              ['==', 'operator_id', '{operator_id}']
+            ],
+            paint: {
+              'fill-color': '#c2185b',
               'fill-opacity': 0.9
             }
           },
