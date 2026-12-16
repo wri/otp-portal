@@ -95,6 +95,8 @@
   "document": "Document",
   "document-name": "Document name",
   "private": "Private",
+  "public": "Public",
+  "document.public.hint": "Visible to everyone, even without an approved publication authorization",
   "complete": "Completed",
   "fmu": "FMU",
   "fmus": "FMUs",

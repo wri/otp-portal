@@ -125,6 +125,7 @@ describe('parseDocument', () => {
       sourceInfo: null,
       title: 'Harvest permit',
       publiclyVisible: true,
+      markedPublic: false,
       explanation: 'Yearly',
       position: 4,
       category: 'Harvesting',

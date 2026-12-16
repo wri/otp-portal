@@ -29,7 +29,7 @@ const DocCard = ({ doc, properties, layout = DEFAULT_LAYOUT, onChange }) => {
   const user = useUser();
   const [annexTooltipVisible, setAnnexTooltipVisible] = useState(undefined);
   const {
-    docId, url, status, publiclyVisible, title, reason, source, sourceInfo, explanation, adminComment,
+    docId, url, status, publiclyVisible, markedPublic, title, reason, source, sourceInfo, explanation, adminComment,
     startDate, expireDate, annexes = NO_ANNEXES
   } = doc;
   const withFile = !!url;
@@ -227,6 +227,13 @@ const DocCard = ({ doc, properties, layout = DEFAULT_LAYOUT, onChange }) => {
         </div>
       }
 
+      {/* system-created empty slots carry the public flag by default, hence the status check */}
+      {publiclyVisible && markedPublic && status !== 'doc_not_provided' && isActiveUser &&
+        <div className="doc-card-public" title={intl.formatMessage({ id: 'document.public.hint' })}>
+          {intl.formatMessage({ id: 'public' })}
+        </div>
+      }
+
       {layout.info &&
         <div className="doc-card-info">
           <button className="c-button -clean -icon" aria-label="Show document information" onClick={triggerDocInfo}>
@@ -358,6 +365,7 @@ DocCard.propTypes = {
     url: PropTypes.string,
     status: PropTypes.string,
     publiclyVisible: PropTypes.bool,
+    markedPublic: PropTypes.bool,
     title: PropTypes.string,
     reason: PropTypes.string,
     source: PropTypes.string,

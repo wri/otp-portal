@@ -68,6 +68,8 @@ export function parseDocument(doc) {
     sourceInfo: doc['source-info'],
     title: required.name,
     publiclyVisible: doc['publicly-visible'],
+    // the document's own public flag: public even without a publication authorization
+    markedPublic: doc.public,
     explanation: required.explanation,
     position: required.position,
     category: group.name,
