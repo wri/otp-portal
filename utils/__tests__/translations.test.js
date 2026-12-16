@@ -22,7 +22,10 @@ const ZU = LOCALES['zu.json'];
 const TAG_HANDLERS = [
   { ids: ['home.intro'], tags: ['span'] }, // pages/index.js
   { ids: ['signup.user.form.field.producer.newsletter'], tags: ['link'] }, // components/users/new.js
-  { ids: ['operator-detail.license.doc_not_provided'], tags: ['a'] }, // documents-publication-authorization.js
+  {
+    ids: ['operator-detail.license.doc_not_provided', 'operator-detail.license.doc_expired', 'operator-detail.license.doc_invalid'],
+    tags: ['a']
+  }, // documents-publication-authorization.js
   { ids: ['layer.tree-cover-loss.metadata.disclaimer'], tags: ['highlight'] }, // legend-list renderDisclaimer
   { ids: /^layer\..+\.metadata\.(subtitle|overview|source)$/, tags: ['p', 'h4'] } // components/map/layer-info.js
 ];

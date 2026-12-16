@@ -34,9 +34,8 @@ function DocumentsPublicationAuthorization({ id }) {
               {intl.formatMessage({ id: 'operator-detail.license' })}
             </h3>
             <p>
-              {status !== 'doc_not_provided' && intl.formatMessage({ id: `operator-detail.license.${status}` })}
-              {status === 'doc_not_provided' && intl.formatMessage(
-                { id: `operator-detail.license.doc_not_provided` },
+              {intl.formatMessage(
+                { id: `operator-detail.license.${status}` },
                 { a: (chunks) => <a href="https://opentimberportal.org/static/pdf/AUTORISATION-ENTREPRISES-FINALE.pdf" target="_blank">{chunks}</a> }
               )}
             </p>

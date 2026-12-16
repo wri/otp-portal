@@ -281,6 +281,8 @@
   "operator-detail.license.doc_valid": "You will find here your signed publication authorization",
   "operator-detail.license.doc_pending": "You will find here your signed publication authorization. We are validating it",
   "operator-detail.license.doc_not_provided": "The signature of your <a>publication authorization</a> is still pending, which prevents the publication of the documents you uploaded.",
+  "operator-detail.license.doc_expired": "Your <a>publication authorization</a> has expired, which prevents the publication of the documents you uploaded. Please upload a new signed one.",
+  "operator-detail.license.doc_invalid": "Your <a>publication authorization</a> was not accepted, which prevents the publication of the documents you uploaded. Please upload a new signed one.",
   "operator-detail.subtitle": "Transparency ranking: {rank} out of {rankCount} in {country}",
   "operator-detail.tabs.fmus": "Forest management units",
   "operator-detail.overview.card1.title": "Required documents uploaded",
