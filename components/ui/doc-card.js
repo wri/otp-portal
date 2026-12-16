@@ -29,7 +29,7 @@ const DocCard = ({ doc, properties, layout = DEFAULT_LAYOUT, onChange }) => {
   const user = useUser();
   const [annexTooltipVisible, setAnnexTooltipVisible] = useState(undefined);
   const {
-    docId, url, status, public: publicState, title, reason, source, sourceInfo, explanation, adminComment,
+    docId, url, status, publiclyVisible, title, reason, source, sourceInfo, explanation, adminComment,
     startDate, expireDate, annexes = NO_ANNEXES
   } = doc;
   const withFile = !!url;
@@ -221,7 +221,7 @@ const DocCard = ({ doc, properties, layout = DEFAULT_LAYOUT, onChange }) => {
 
   return (
     <div className={`c-doc-card ${classNames}`}>
-      {!publicState && isActiveUser &&
+      {!publiclyVisible && isActiveUser &&
         <div className="doc-card-private">
           {intl.formatMessage({ id: 'private' })}
         </div>
@@ -357,7 +357,7 @@ DocCard.propTypes = {
     docId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     url: PropTypes.string,
     status: PropTypes.string,
-    public: PropTypes.bool,
+    publiclyVisible: PropTypes.bool,
     title: PropTypes.string,
     reason: PropTypes.string,
     source: PropTypes.string,

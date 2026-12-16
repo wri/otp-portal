@@ -67,7 +67,7 @@ export function parseDocument(doc) {
     source: doc['source-type'],
     sourceInfo: doc['source-info'],
     title: required.name,
-    public: doc.public,
+    publiclyVisible: doc['publicly-visible'],
     explanation: required.explanation,
     position: required.position,
     category: group.name,
