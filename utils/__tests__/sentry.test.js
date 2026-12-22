@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 
-const sdk = vi.hoisted(() => ({ init: vi.fn(), setUser: vi.fn(), captureException: vi.fn() }));
+const sdk = vi.hoisted(() => ({ init: vi.fn(), captureException: vi.fn() }));
 vi.mock('utils/sentry-browser', () => sdk);
 
 const frame = (filename) => ({ filename, lineno: 1, colno: 1 });
@@ -57,28 +57,6 @@ describe('utils/sentry', () => {
 
       expect(options.beforeSend(own)).toBe(own);
       expect(options.beforeSend(message)).toBe(message);
-    });
-  });
-
-  describe('setUser', () => {
-    it('applies a user set before the SDK loaded once it has', async () => {
-      const { loadSentry, setUser } = await loadModule();
-      setUser({ id: '42' });
-      expect(sdk.setUser).not.toHaveBeenCalled();
-
-      await loadSentry();
-
-      expect(sdk.setUser).toHaveBeenCalledWith({ id: '42' });
-      expect(sdk.init.mock.invocationCallOrder[0]).toBeLessThan(sdk.setUser.mock.invocationCallOrder[0]);
-    });
-
-    it('passes changes straight through after the SDK loaded', async () => {
-      const { loadSentry, setUser } = await loadModule();
-      await loadSentry();
-
-      setUser(null);
-
-      expect(sdk.setUser).toHaveBeenCalledWith(null);
     });
   });
 });

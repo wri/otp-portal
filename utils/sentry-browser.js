@@ -4,7 +4,6 @@
 export {
   init,
   captureException,
-  setUser,
   captureRouterTransitionStart,
   captureUnderscoreErrorException
 } from '@sentry/nextjs';

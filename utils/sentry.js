@@ -34,7 +34,6 @@ const dropStacklessErrors = (event) => (
 
 let sentryPromise = null;
 let sentry = null;
-let user = null;
 
 export function loadSentry() {
   if (!sentryPromise) {
@@ -52,7 +51,6 @@ export function loadSentry() {
             // Adjust this value in production, or use tracesSampler for greater control
             tracesSampleRate: 0.2
           });
-          if (user) mod.setUser(user);
         }
 
         sentry = mod;
@@ -72,13 +70,6 @@ export function loadSentry() {
 /** Synchronous accessor. Null until the chunk has actually loaded. */
 export function getSentry() {
   return sentry;
-}
-
-/** Browser only: on the server a module-level user would leak between requests. */
-export function setUser(nextUser) {
-  if (typeof window === 'undefined') return;
-  user = nextUser;
-  if (sentry) sentry.setUser(nextUser);
 }
 
 export function captureException(error, context) {
