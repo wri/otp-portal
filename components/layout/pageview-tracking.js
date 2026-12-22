@@ -16,7 +16,8 @@ function shouldTrack(url, prevUrl) {
 
 const PageViewTracking = () => {
   const router = useRouter();
-  const previousUrl = useRef(null);
+  // starts at the current page: a route change can complete before a start was seen
+  const previousUrl = useRef(router.asPath);
 
   useEffect(() => {
     const handleRouteStart = () => {

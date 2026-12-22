@@ -18,7 +18,9 @@ const IGNORE_ERRORS = [
   'ResizeObserver loop completed with undelivered notifications.',
   'ResizeObserver is not defined',
   "Can't find variable: ResizeObserver",
-  'Could not load image blob:'
+  'Could not load image blob:',
+  // a request we cancelled on purpose, e.g. deck.gl dropping off-screen tiles
+  /^AbortError: /
 ];
 
 // Our code is all served from /_next/; GTM tags, consent banners and extensions are not ours to fix.

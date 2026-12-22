@@ -3,6 +3,9 @@ import { captureException } from 'utils/sentry';
 
 const NO_ALERTS_METADATA = { minDataDate: null, maxDataDate: null, version: null };
 
+// statusText is empty over HTTP/2, which left these errors with no message
+const responseError = (response) => new Error(`HTTP ${response.status} ${response.statusText || ''}`.trim());
+
 export async function fetchIntegratedAlertsMetadata() {
   let response;
   try {
@@ -16,7 +19,7 @@ export async function fetchIntegratedAlertsMetadata() {
   }
 
   try {
-    if (!response.ok) throw new Error(response.statusText);
+    if (!response.ok) throw responseError(response);
 
     const { data } = await response.json();
     const minDataDate = data.metadata.content_date_range.start_date;
@@ -43,7 +46,7 @@ const fetchJson = (url, options = {}) => fetch(url, {
   headers: { 'Content-Type': 'application/json', ...options.headers }
 }).then((response) => {
   if (response.ok) return response.json();
-  throw new Error(response.statusText);
+  throw responseError(response);
 });
 
 // An FMU's analyses start together and would each register its geometry: they share one request
