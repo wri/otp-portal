@@ -17,10 +17,11 @@ if (SENTRY_DSN) {
   let attempts = 0;
 
   const buffer = (value) => {
-    // cross-origin scripts fire error events with no .error and an empty message - skip those
-    if (value && buffered.length < MAX_BUFFERED) buffered.push(value);
+    // Errors only: a replayed string or plain object (e.g. a consent script's rejection) gets a
+    // stack pointing here, so it would pass the third-party filter in utils/sentry.js as ours
+    if (value instanceof Error && buffered.length < MAX_BUFFERED) buffered.push(value);
   };
-  const bufferError = (event) => buffer(event.error || event.message);
+  const bufferError = (event) => buffer(event.error);
   const bufferRejection = (event) => buffer(event.reason);
 
   window.addEventListener('error', bufferError);

@@ -17,6 +17,11 @@ export NODE_ENV="development"
 yarn install || exit
 export NODE_ENV="production"
 
+# The push hook checks out from the bare repo, leaving no .git here for the Sentry plugin to
+# read; that repo's HEAD is the commit being deployed.
+export SENTRY_RELEASE="${SENTRY_RELEASE:-$(git --git-dir="$HOME/git/otp-portal" rev-parse HEAD 2>/dev/null)}"
+echo "--> Sentry release: ${SENTRY_RELEASE:-none}"
+
 echo "Fetching languages"
 yarn transifex:pull || exit
 

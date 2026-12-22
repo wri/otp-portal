@@ -595,7 +595,8 @@ export const LAYERS = [
     legendConfig: {
       type: 'basic',
       color: '#e98300',
-      items: OTP_COUNTRIES_ISO3.map(iso => FMU_LEGEND.find(i => i.iso === iso))
+      // skips a country that is in OTP_COUNTRIES but not yet in FMU_LEGEND
+      items: OTP_COUNTRIES_ISO3.map(iso => FMU_LEGEND.find(i => i.iso === iso)).filter(Boolean)
     },
     interactionConfig: {
       enable: true,
