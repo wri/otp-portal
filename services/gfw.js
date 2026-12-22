@@ -1,38 +1,41 @@
 // GFW data API (via GFW_PROXY_API) and the RW geostore that its analysis endpoints read shapes from.
 import { captureException } from 'utils/sentry';
 
-export function fetchIntegratedAlertsMetadata() {
-  return fetch(`${process.env.GFW_PROXY_API}/dataset/gfw_integrated_alerts/latest`, {
-    method: 'GET'
-  })
-    .then((response) => {
-      if (response.ok) return response.json();
-      throw new Error(response.statusText);
-    })
-    .then(({ data }) => {
-      const minDataDate = data.metadata.content_date_range.start_date;
-      const maxDataDate = data.metadata.content_date_range.end_date;
+const NO_ALERTS_METADATA = { minDataDate: null, maxDataDate: null, version: null };
 
-      if (!minDataDate || !maxDataDate) {
-        throw new Error('No min or max date found for integrated alerts layer');
-      }
-
-      return {
-        minDataDate,
-        maxDataDate,
-        version: data.version
-      }
-    })
-    .catch((err) => {
-      captureException(err);
-      console.error(err);
-
-      return {
-        minDataDate: null,
-        maxDataDate: null,
-        version: null
-      }
+export async function fetchIntegratedAlertsMetadata() {
+  let response;
+  try {
+    response = await fetch(`${process.env.GFW_PROXY_API}/dataset/gfw_integrated_alerts/latest`, {
+      method: 'GET'
     });
+  } catch (err) {
+    // offline, or the page navigated away mid-request: nothing to fix, so not reported
+    console.error(err);
+    return NO_ALERTS_METADATA;
+  }
+
+  try {
+    if (!response.ok) throw new Error(response.statusText);
+
+    const { data } = await response.json();
+    const minDataDate = data.metadata.content_date_range.start_date;
+    const maxDataDate = data.metadata.content_date_range.end_date;
+
+    if (!minDataDate || !maxDataDate) {
+      throw new Error('No min or max date found for integrated alerts layer');
+    }
+
+    return {
+      minDataDate,
+      maxDataDate,
+      version: data.version
+    };
+  } catch (err) {
+    captureException(err);
+    console.error(err);
+    return NO_ALERTS_METADATA;
+  }
 }
 
 const fetchJson = (url, options = {}) => fetch(url, {

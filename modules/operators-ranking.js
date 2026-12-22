@@ -45,9 +45,10 @@ const initialState = {
       fmu: ''
     },
     options: {
+      // a country added to OTP_COUNTRIES before it is added here is skipped, not a crash
       country: process.env.OTP_COUNTRIES.split(',').map(iso =>
         COUNTRIES.find(c => c.iso === iso)
-      ),
+      ).filter(Boolean),
       certification: CERTIFICATIONS
     },
     loading: false,
