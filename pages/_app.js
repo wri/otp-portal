@@ -13,7 +13,8 @@ import HotJar from 'components/layout/hotjar';
 import GoogleTagManager from 'components/layout/google-tag-manager';
 import PageViewTracking from 'components/layout/pageview-tracking';
 
-import Error from 'pages/_error';
+// not `Error`: shadowing the global turned `throw new Error(...)` below into a TypeError
+import ErrorPage from 'pages/_error';
 
 import { setUnauthorizedHandler } from 'services/api';
 import { track } from 'services/server/server-timing';
@@ -121,7 +122,7 @@ const MyApp = ({ Component, ...rest }) => {
   // }, []);
 
   if (pageProps.statusCode) {
-    return <Error statusCode={pageProps.statusCode} />;
+    return <ErrorPage statusCode={pageProps.statusCode} />;
   }
 
   return (

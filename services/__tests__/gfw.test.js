@@ -16,6 +16,7 @@ const NO_METADATA = { minDataDate: null, maxDataDate: null, version: null };
 
 describe('fetchIntegratedAlertsMetadata', () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     vi.stubEnv('GFW_PROXY_API', 'https://gfw.example.org');
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -46,6 +47,13 @@ describe('fetchIntegratedAlertsMetadata', () => {
 
     expect(await fetchIntegratedAlertsMetadata()).toEqual(NO_METADATA);
     expect(captureException).toHaveBeenCalledWith(expect.objectContaining({ message: 'Bad Gateway' }));
+  });
+
+  it('returns empty metadata without reporting when the request never completes', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')));
+
+    expect(await fetchIntegratedAlertsMetadata()).toEqual(NO_METADATA);
+    expect(captureException).not.toHaveBeenCalled();
   });
 
   it('reports empty metadata when the dataset has no date range', async () => {
