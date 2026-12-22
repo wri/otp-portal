@@ -21,6 +21,7 @@ import { track } from 'services/server/server-timing';
 import { getCookie } from 'services/cookies';
 import { isMobileUserAgent } from 'utils/user-agent';
 import { guardAgainstTranslatedDom } from 'utils/translation-dom-guard';
+import { describeTranslationsScript } from 'utils/translations-script';
 import wrapper from 'store';
 
 import 'css/index.scss';
@@ -73,7 +74,10 @@ const MyApp = ({ Component, ...rest }) => {
   // OTP_PORTAL_TRANSLATIONS is a global variable set in script loaded in _document.js
   const messages = translations ? translations[language] : window.OTP_PORTAL_TRANSLATIONS;
 
-  if (!messages) { throw new Error(`No translations found for language ${language}`); }
+  if (!messages) {
+    const seen = typeof window === 'undefined' ? '' : ` (${describeTranslationsScript()})`;
+    throw new Error(`No translations found for language ${language}${seen}`);
+  }
   const user = store.getState().user;
 
   useEffect(() => {
