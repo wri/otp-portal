@@ -21,8 +21,20 @@ const IGNORE_ERRORS = [
   'Could not load image blob:'
 ];
 
+// Our code is all served from /_next/; GTM tags, consent banners and extensions are not ours to fix.
+const ALLOW_URLS = [/\/_next\//];
+
+const hasSourceFrame = ({ stacktrace }) => (stacktrace?.frames || [])
+  .some(({ filename }) => filename && filename !== '<anonymous>' && filename !== '[native code]');
+
+// allowUrls lets through errors with no source frame; those come from scripts injected inline
+const dropStacklessErrors = (event) => (
+  !event.exception?.values?.length || event.exception.values.some(hasSourceFrame) ? event : null
+);
+
 let sentryPromise = null;
 let sentry = null;
+let user = null;
 
 export function loadSentry() {
   if (!sentryPromise) {
@@ -35,9 +47,12 @@ export function loadSentry() {
             dsn: SENTRY_DSN,
             environment: process.env.ENV,
             ignoreErrors: IGNORE_ERRORS,
+            allowUrls: ALLOW_URLS,
+            beforeSend: dropStacklessErrors,
             // Adjust this value in production, or use tracesSampler for greater control
             tracesSampleRate: 0.2
           });
+          if (user) mod.setUser(user);
         }
 
         sentry = mod;
@@ -57,6 +72,13 @@ export function loadSentry() {
 /** Synchronous accessor. Null until the chunk has actually loaded. */
 export function getSentry() {
   return sentry;
+}
+
+/** Browser only: on the server a module-level user would leak between requests. */
+export function setUser(nextUser) {
+  if (typeof window === 'undefined') return;
+  user = nextUser;
+  if (sentry) sentry.setUser(nextUser);
 }
 
 export function captureException(error, context) {

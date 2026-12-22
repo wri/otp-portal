@@ -12,6 +12,7 @@ import { getOperators } from 'modules/operators';
 import HotJar from 'components/layout/hotjar';
 import GoogleTagManager from 'components/layout/google-tag-manager';
 import PageViewTracking from 'components/layout/pageview-tracking';
+import SentryUser from 'components/layout/sentry-user';
 
 // not `Error`: shadowing the global turned `throw new Error(...)` below into a TypeError
 import ErrorPage from 'pages/_error';
@@ -138,6 +139,7 @@ const MyApp = ({ Component, ...rest }) => {
           <GoogleTagManager />
           <HotJar />
           <PageViewTracking />
+          <SentryUser />
           <IconSymbols />
           <Component {...pageProps} language={language} />
         </>
