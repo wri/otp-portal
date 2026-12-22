@@ -43,10 +43,18 @@ describe('fetchIntegratedAlertsMetadata', () => {
   });
 
   it('reports empty metadata instead of throwing when the request fails', async () => {
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, statusText: 'Bad Gateway' }));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 502, statusText: 'Bad Gateway' }));
 
     expect(await fetchIntegratedAlertsMetadata()).toEqual(NO_METADATA);
-    expect(captureException).toHaveBeenCalledWith(expect.objectContaining({ message: 'Bad Gateway' }));
+    expect(captureException).toHaveBeenCalledWith(expect.objectContaining({ message: 'HTTP 502 Bad Gateway' }));
+  });
+
+  it('reports the status when the response has no status text, as over HTTP/2', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: false, status: 502, statusText: '' }));
+
+    await fetchIntegratedAlertsMetadata();
+
+    expect(captureException).toHaveBeenCalledWith(expect.objectContaining({ message: 'HTTP 502' }));
   });
 
   it('returns empty metadata without reporting when the request never completes', async () => {

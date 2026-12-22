@@ -1,6 +1,6 @@
 // Browser translators (Chrome, Edge) swap the page's text nodes for their own <font> elements.
 // React still holds the originals, so removing one, or inserting before one, threw NotFoundError
-// and took the page down to the error screen (OTP-PORTAL-1A4). Skip the stale node instead.
+// and took the page down to the error screen. Skip the stale node instead.
 // Osano wraps the same methods before we load; this wraps Osano's wrapper, so it runs first.
 export function guardAgainstTranslatedDom(NodeClass = typeof Node === 'function' ? Node : undefined) {
   if (!NodeClass) return;
