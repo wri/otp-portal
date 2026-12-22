@@ -20,11 +20,15 @@ import { setUnauthorizedHandler } from 'services/api';
 import { track } from 'services/server/server-timing';
 import { getCookie } from 'services/cookies';
 import { isMobileUserAgent } from 'utils/user-agent';
+import { guardAgainstTranslatedDom } from 'utils/translation-dom-guard';
 import wrapper from 'store';
 
 import 'css/index.scss';
 import { WebVitalsTracking } from '~/components/layout/web-vitals-tracking';
 import { IconSymbols } from 'components/ui/icon';
+
+// before hydration: in-browser translation would otherwise crash React's DOM updates
+guardAgainstTranslatedDom();
 
 let translations;
 // Here is some magic to not pass translations in page props as that is significantly increasing the size of the initial page load of every page.
