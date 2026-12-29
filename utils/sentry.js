@@ -24,14 +24,23 @@ const IGNORE_ERRORS = [
 ];
 
 // Our code is all served from /_next/; GTM tags, consent banners and extensions are not ours to fix.
-const ALLOW_URLS = [/\/_next\//];
+const OWN_CODE = /\/_next\//;
+// Osano only wraps the DOM methods React calls, so its frame says nothing about whose error it is
+const TRANSPARENT = /osano\.js/;
 
-const hasSourceFrame = ({ stacktrace }) => (stacktrace?.frames || [])
-  .some(({ filename }) => filename && filename !== '<anonymous>' && filename !== '[native code]');
+const isSourceFrame = ({ filename }) => (
+  !!filename && filename !== '<anonymous>' && filename !== '[native code]' && !TRANSPARENT.test(filename)
+);
 
-// allowUrls lets through errors with no source frame; those come from scripts injected inline
-const dropStacklessErrors = (event) => (
-  !event.exception?.values?.length || event.exception.values.some(hasSourceFrame) ? event : null
+// Ours only if our code is on the stack and nobody else's is: wrappers (the translation guard, the
+// SDK's fetch) sit between a third-party caller and the throw. No frames means an inline script.
+const thrownByOwnCode = ({ stacktrace }) => {
+  const frames = (stacktrace?.frames || []).filter(isSourceFrame);
+  return frames.length > 0 && frames.every(({ filename }) => OWN_CODE.test(filename));
+};
+
+const keepOwnErrors = (event) => (
+  !event.exception?.values?.length || event.exception.values.some(thrownByOwnCode) ? event : null
 );
 
 let sentryPromise = null;
@@ -48,8 +57,7 @@ export function loadSentry() {
             dsn: SENTRY_DSN,
             environment: process.env.ENV,
             ignoreErrors: IGNORE_ERRORS,
-            allowUrls: ALLOW_URLS,
-            beforeSend: dropStacklessErrors,
+            beforeSend: keepOwnErrors,
             // Adjust this value in production, or use tracesSampler for greater control
             tracesSampleRate: 0.2
           });
