@@ -21,7 +21,7 @@ import { track } from 'services/server/server-timing';
 import { getCookie } from 'services/cookies';
 import { isMobileUserAgent } from 'utils/user-agent';
 import { guardAgainstTranslatedDom } from 'utils/translation-dom-guard';
-import { describeTranslationsScript } from 'utils/translations-script';
+import { reloadForTranslations, NO_TRANSLATIONS } from 'utils/translations-script';
 import wrapper from 'store';
 
 import 'css/index.scss';
@@ -30,6 +30,8 @@ import { IconSymbols } from 'components/ui/icon';
 
 // before hydration: in-browser translation would otherwise crash React's DOM updates
 guardAgainstTranslatedDom();
+
+const reloadingForTranslations = typeof window !== 'undefined' && reloadForTranslations();
 
 let translations;
 // Here is some magic to not pass translations in page props as that is significantly increasing the size of the initial page load of every page.
@@ -74,10 +76,7 @@ const MyApp = ({ Component, ...rest }) => {
   // OTP_PORTAL_TRANSLATIONS is a global variable set in script loaded in _document.js
   const messages = translations ? translations[language] : window.OTP_PORTAL_TRANSLATIONS;
 
-  if (!messages) {
-    const seen = typeof window === 'undefined' ? '' : ` (${describeTranslationsScript()})`;
-    throw new Error(`No translations found for language ${language}${seen}`);
-  }
+  if (!messages && !reloadingForTranslations) { throw new Error(`${NO_TRANSLATIONS} for language ${language}`); }
   const user = store.getState().user;
 
   useEffect(() => {
@@ -128,6 +127,9 @@ const MyApp = ({ Component, ...rest }) => {
   //       });
   //   }
   // }, []);
+
+  // the page is about to reload: show nothing rather than the error screen
+  if (reloadingForTranslations) return null;
 
   if (pageProps.statusCode) {
     return <ErrorPage statusCode={pageProps.statusCode} />;

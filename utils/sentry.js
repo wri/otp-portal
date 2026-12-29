@@ -11,6 +11,8 @@
  *
  * On the server the SDK is already initialised by instrumentation.js, so we only import.
  */
+import { NO_TRANSLATIONS } from 'utils/translations-script';
+
 const SENTRY_DSN = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN;
 
 const IGNORE_ERRORS = [
@@ -20,7 +22,9 @@ const IGNORE_ERRORS = [
   "Can't find variable: ResizeObserver",
   'Could not load image blob:',
   // a request we cancelled on purpose, e.g. deck.gl dropping off-screen tiles
-  /^AbortError: /
+  /^AbortError: /,
+  // the visitor's connection lost translations.js even after a reload
+  NO_TRANSLATIONS
 ];
 
 // Our code is all served from /_next/; GTM tags, consent banners and extensions are not ours to fix.
