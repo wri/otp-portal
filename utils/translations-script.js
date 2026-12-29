@@ -1,16 +1,20 @@
-// What the browser saw of the translations script, for the error report when it never ran
-export function describeTranslationsScript() {
+// In the browser this only means the visitor's connection dropped translations.js: utils/sentry.js ignores it
+export const NO_TRANSLATIONS = 'No translations found';
+
+const RELOADED = 'otp-translations-reloaded';
+
+// translations.js runs before our scripts, so a missing global means its download failed and a
+// reload usually gets it. Once per session, and only where that can be counted, so it can't loop.
+export function reloadForTranslations() {
+  if (window.OTP_PORTAL_TRANSLATIONS) return false;
+
   try {
-    const script = document.querySelector('script[src*="translations.js"]');
-    if (!script) return 'no script tag';
-
-    const path = new URL(script.src).pathname;
-    const [entry] = performance.getEntriesByName(script.src, 'resource');
-    if (!entry) return `${path}: no network entry`;
-
-    const cached = entry.transferSize === 0 && entry.encodedBodySize > 0 ? ', cached' : '';
-    return `${path}: status ${entry.responseStatus ?? '?'}, body ${entry.encodedBodySize} B${cached}, ${Math.round(entry.duration)} ms`;
+    if (sessionStorage.getItem(RELOADED)) return false;
+    sessionStorage.setItem(RELOADED, '1');
   } catch {
-    return 'unknown';
+    return false;
   }
+
+  window.location.reload();
+  return true;
 }
