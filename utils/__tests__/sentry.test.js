@@ -34,28 +34,52 @@ describe('utils/sentry', () => {
       [[options]] = sdk.init.mock.calls;
     });
 
-    it('allows only frames served from /_next/', () => {
-      const [allowed] = options.allowUrls;
+    // frame shapes taken from real events in this project, outermost first
+    const OURS = 'https://opentimberportal.org/_next/static/chunks/pages/_app-1a2b.js';
+    // what the Next.js SDK rewrites our frames to
+    const REACT = 'app:///_next/static/chunks/framework-1a2b.js';
+    const GTM = 'https://www.googletagmanager.com/gtm.js?id=GTM-PZG6N3Z';
+    const OSANO = 'https://cmp.osano.com/AzyfddTRtqi1560Dk/852e437c/osano.js';
+    const ONETRUST = 'https://cdn.cookielaw.org/scripttemplates/otSDKStub.js';
+    const TRACKER = 'https://collent.detik.com/loganalysistracker/detikBigDataSdk3.min.js';
 
-      expect(allowed.test('https://opentimberportal.org/_next/static/chunks/pages/_app-1a2b.js')).toBe(true);
-      // what the Next.js SDK rewrites our frames to
-      expect(allowed.test('app:///_next/static/chunks/framework-1a2b.js')).toBe(true);
-      expect(allowed.test('https://www.googletagmanager.com/gtm.js?id=GTM-PZG6N3Z')).toBe(false);
-      expect(allowed.test('https://cmp.osano.com/AzyfddTRtqi1560Dk/osano.js')).toBe(false);
+    it('keeps errors thrown by our code', () => {
+      const event = errorEvent(frame(REACT), frame(OURS), frame('<anonymous>'));
+
+      expect(options.beforeSend(event)).toBe(event);
+    });
+
+    it("keeps React's errors that went through Osano's DOM wrappers", () => {
+      const event = errorEvent(frame(REACT), frame(REACT), frame(OSANO));
+
+      expect(options.beforeSend(event)).toBe(event);
+    });
+
+    it('drops errors thrown by GTM tags, even when Osano inserted them', () => {
+      expect(options.beforeSend(errorEvent(frame(GTM), frame(GTM), frame(OSANO), frame('<anonymous>')))).toBeNull();
+    });
+
+    it('drops GTM tag errors that went through our translation guard', () => {
+      expect(options.beforeSend(errorEvent(frame(GTM), frame(GTM), frame(OURS), frame('<anonymous>')))).toBeNull();
+    });
+
+    it("drops third-party errors caught by the SDK's own wrappers in our bundle", () => {
+      // OneTrust's XHR callback, and a tracker's request failing inside the SDK's fetch
+      expect(options.beforeSend(errorEvent(frame(OURS), frame(ONETRUST), frame('<anonymous>')))).toBeNull();
+      expect(options.beforeSend(errorEvent(frame(OSANO), frame(GTM), frame(TRACKER), frame(OURS)))).toBeNull();
     });
 
     it('drops errors without a source frame, as thrown by inline injected scripts', () => {
       expect(options.beforeSend(errorEvent())).toBeNull();
       expect(options.beforeSend(errorEvent(frame('<anonymous>')))).toBeNull();
+      expect(options.beforeSend(errorEvent(frame(OSANO), frame('<anonymous>')))).toBeNull();
       expect(options.beforeSend({ exception: { values: [{ type: 'ReferenceError', value: 'jQuery is not defined' }] } }))
         .toBeNull();
     });
 
-    it('keeps errors with a source frame, and events that are not errors', () => {
-      const own = errorEvent(frame('https://opentimberportal.org/_next/static/chunks/main.js'), frame('<anonymous>'));
+    it('keeps events that are not errors', () => {
       const message = { message: 'hello' };
 
-      expect(options.beforeSend(own)).toBe(own);
       expect(options.beforeSend(message)).toBe(message);
     });
   });
