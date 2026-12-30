@@ -11,7 +11,7 @@ Sentry.init({
   environment: process.env.ENV,
   // Adjust this value in production, or use tracesSampler for greater control
   tracesSampleRate: 0.4,
-  // the request goes with every event, and its cookies include the login token
+  // events carry the request, but don't need its cookies
   integrations: [Sentry.requestDataIntegration({ include: { cookies: false } })],
   // ...
   // Note: if you want to override the automatic release value, do not set a

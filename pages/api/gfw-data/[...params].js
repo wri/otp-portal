@@ -1,7 +1,6 @@
 import { captureException } from 'utils/sentry';
 
-// The requests services/gfw.js makes. Anyone can call this proxy and it adds our API key, so
-// nothing else is let through, and no cookies or other browser headers are passed on.
+// The requests services/gfw.js makes; a new one there needs its path added here
 const ALLOWED_PATHS = /^(dataset\/gfw_integrated_alerts\/latest(\/query)?|analysis\/zonal\/\w+)$/;
 
 export default async function handler(req, res) {
