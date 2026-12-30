@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import PropTypes from 'prop-types';
 import dynamic from 'next/dynamic';
 import classnames from 'classnames';
@@ -38,17 +38,19 @@ const TotalObservationsByOperatorByCategorybyIlegallity = ({ data, language }) =
     }
   };
 
-  const groupedByCategory = HELPERS_OBS.getGroupedByCategory(data);
+  // Grouped once per data: the tables close their open rows when they get a new array
+  const categories = useMemo(
+    () => Object.entries(HELPERS_OBS.getGroupedByCategory(data)).map(
+      ([category, observations]) => [category, HELPERS_OBS.getGroupedByIllegality(observations)]
+    ),
+    [data]
+  );
 
   return (
     <div className="c-observations-by-illegality">
       {/* Charts */}
       <ul className="obi-category-list">
-        {Object.keys(groupedByCategory).map((category) => {
-          const groupedByIllegality = HELPERS_OBS.getGroupedByIllegality(
-            groupedByCategory[category]
-          );
-
+        {categories.map(([category, groupedByIllegality]) => {
           return (
             <li key={category} className="obi-category-list-item">
               <div className="l-container">

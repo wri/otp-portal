@@ -71,6 +71,7 @@ function computeAutoWidth(column, data, font) {
 
 const NO_DATA = [];
 const NO_OPTIONS = {};
+const NO_ROWS = {};
 
 export default function Table({ data = NO_DATA, options = NO_OPTIONS, className }) {
 
@@ -80,6 +81,10 @@ export default function Table({ data = NO_DATA, options = NO_OPTIONS, className 
   // maybe that is stupid but it works
   const [reset, setReset] = useState(false);
   const tableRef = useRef(null);
+  // Kept here because react-table also closes open rows when `columns` changes, which is a new
+  // array on every render. They are stored by position, so new data, sorting or paging closes them.
+  const [expanded, setExpanded] = useState({ data, rows: NO_ROWS });
+  const closeRows = () => setExpanded({ data, rows: NO_ROWS });
 
   useEffect(() => {
     // only reset if page is set to 0, and options page is set to default value -1
@@ -105,6 +110,7 @@ export default function Table({ data = NO_DATA, options = NO_OPTIONS, className 
   }
 
   const onPageChange = (page) => {
+    closeRows();
     tableRef.current.scrollIntoView({ behavior: 'smooth', block: 'start'});
     if (options.onPageChange) options.onPageChange(page);
   }
@@ -150,6 +156,9 @@ export default function Table({ data = NO_DATA, options = NO_OPTIONS, className 
         onFetchData={options.onFetchData}
         defaultSorted={options.defaultSorted}
         sorted={options.sorted}
+        onSortedChange={closeRows}
+        expanded={expanded.data === data ? expanded.rows : NO_ROWS}
+        onExpandedChange={(rows) => setExpanded({ data, rows })}
         SubComponent={options.showSubComponent && options.subComponent}
       />
     </div>

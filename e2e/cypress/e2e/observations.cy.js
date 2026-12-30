@@ -28,6 +28,11 @@ describe('Observations page', function () {
 
       cy.get('.rt-td.location button').first().click();
       cy.get('.c-map-sub-component').should('exist');
+      // the row stays open once the page has settled, and when the columns change
+      cy.getMap();
+      cy.get('.c-field').contains('label', 'Evidence').click();
+      cy.get('.rt-thead').contains('Evidence');
+      cy.get('.c-map-sub-component').should('exist');
     })
   });
 
