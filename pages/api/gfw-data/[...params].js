@@ -18,7 +18,10 @@ export default async function handler(req, res) {
     });
     if (!response.ok) throw new Error(`GFW HTTP ${response.status}: ${(await response.text()).slice(0, 200)}`);
 
-    return res.status(200).json(await response.json());
+    const body = await response.json();
+    // same for every visitor and updated daily, so nginx keeps a copy too
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    return res.status(200).json(body);
   } catch (err) {
     captureException(err, { extra: { path } });
     return res.status(502).end();
