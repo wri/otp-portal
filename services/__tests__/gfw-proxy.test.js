@@ -8,7 +8,7 @@ vi.mock('utils/sentry', () => ({ captureException: vi.fn() }));
 const ALERTS = 'dataset/gfw_integrated_alerts/latest';
 
 async function callProxy(path, { method = 'GET', query } = {}) {
-  const res = { status: vi.fn(() => res), json: vi.fn(), end: vi.fn() };
+  const res = { status: vi.fn(() => res), setHeader: vi.fn(), json: vi.fn(), end: vi.fn() };
   await handler({ method, headers: { cookie: 'session=secret' }, query: { params: path.split('/'), ...query } }, res);
   return res;
 }
@@ -37,6 +37,7 @@ describe('gfw proxy', () => {
     expect(url.toString()).toBe(`https://gfw.example.org/${path}?geostore_origin=rw`);
     expect(options).toEqual({ headers: { 'x-api-key': 'the-key', referer: 'https://portal.example.org' } });
     expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.setHeader).toHaveBeenCalledWith('Cache-Control', 'public, max-age=3600');
     expect(res.json).toHaveBeenCalledWith({ data: [] });
   });
 
@@ -56,10 +57,13 @@ describe('gfw proxy', () => {
   it.each([
     ['cannot be reached', () => Promise.reject(new TypeError('fetch failed')), 'fetch failed'],
     ['answers with an error', () => Promise.resolve(new Response('No valid API Key', { status: 403 })), 'GFW HTTP 403: No valid API Key']
-  ])('reports to Sentry and answers 502 when GFW %s', async (_, respond, message) => {
+  ])('reports to Sentry and answers an uncached 502 when GFW %s', async (_, respond, message) => {
     fetchMock.mockImplementation(respond);
 
-    expect((await callProxy(ALERTS)).status).toHaveBeenCalledWith(502);
+    const res = await callProxy(ALERTS);
+
+    expect(res.status).toHaveBeenCalledWith(502);
+    expect(res.setHeader).not.toHaveBeenCalled();
     expect(captureException).toHaveBeenCalledWith(expect.objectContaining({ message }), { extra: { path: ALERTS } });
   });
 });
