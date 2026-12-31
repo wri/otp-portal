@@ -119,7 +119,8 @@ describe('User', () => {
       cy.get('#input-website').clear();
       cy.get('#input-website').type('https://example.com');
       cy.get('#input-address').type('Some address');
-      cy.get('.file-dropzone').attachFile('acme-logo.png', { subjectType: 'drag-n-drop' });
+      cy.contains('.c-field', 'Logo').should('contain', 'once the producer is approved');
+      cy.get('.file-dropzone').should('not.exist');
 
       cy.selectOption('[name=country]', 'Ca', 'Cameroon');
       cy.selectOption('[name=fmus]', '100', '1001309');

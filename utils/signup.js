@@ -39,7 +39,6 @@ const HELPERS_REGISTER = {
       country,
       details,
       fmus,
-      logo,
       name,
       operatorType,
       website
@@ -54,7 +53,6 @@ const HELPERS_REGISTER = {
           details,
           'operator-type': operatorType,
           website,
-          logo,
           address
         },
         relationships: {

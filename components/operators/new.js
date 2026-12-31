@@ -14,7 +14,6 @@ import Spinner from 'components/ui/spinner';
 import Field from 'components/form/Field';
 import Input from 'components/form/Input';
 import Textarea from 'components/form/Textarea';
-import FileImage from 'components/form/FileImage';
 import Form, { FormProvider } from 'components/form/Form';
 import Select from 'components/form/SelectInput';
 import SubmitButton from 'components/form/SubmitButton';
@@ -190,16 +189,15 @@ const NewOperator = ({ onSubmit }) => {
                     {Input}
                   </Field>
 
-                  {/* Logo */}
-                  <Field
-                    className="-fluid"
-                    properties={{
-                      name: 'logo',
-                      label: intl.formatMessage({ id: 'signup.operators.form.field.logo' }),
-                    }}
-                  >
-                    {FileImage}
-                  </Field>
+                  {/* Logo, only editable in the producer profile */}
+                  <div className="c-field -fluid">
+                    <span className="label">
+                      {intl.formatMessage({ id: 'signup.operators.form.field.logo' })}
+                    </span>
+                    <p className="hint">
+                      {intl.formatMessage({ id: 'signup.operators.form.field.logo.hint' })}
+                    </p>
+                  </div>
                 </fieldset>
 
                 <ul className="c-field-buttons">

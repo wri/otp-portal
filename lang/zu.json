@@ -249,6 +249,7 @@
   "signup.operators.form.field.website": "Website",
   "signup.operators.form.field.address": "Address",
   "signup.operators.form.field.logo": "Logo",
+  "signup.operators.form.field.logo.hint": "You can add a logo once the producer is approved: log in and open the producer profile.",
   "signup.operators.form.field.country": "Country",
   "signout": "Sign out",
   "logged_in.trigger": "My account",
